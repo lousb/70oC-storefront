@@ -324,17 +324,17 @@ picture > .slideImage {
    with the fixed "0" / "OC". */
 @media (max-width: 768px) {
   .section[data-first] .content {
-    /* dvh follows Safari's bar as it shows and hides, so these ride
-       down with it; the transition smooths the step. */
-    bottom: calc(20px + 100vh - 100dvh);
-    transition: bottom 0.35s ease;
+    /* --bar-offset: live bar height, set every frame in
+       anchor-carousel-section.tsx, so these move with the scroll (no
+       easing). Falls back to dvh before the script runs. */
+    bottom: calc(20px + var(--bar-offset, 100vh - 100dvh));
   }
 
   /* Title centred in the part of the screen you can actually see (above
      the bar), not the full 100vh. */
-  .section[data-first] .textOverlay {
-    bottom: calc(100vh - 100dvh);
-    transition: bottom 0.35s ease;
+  .section[data-first] .textOverlay,
+  .section[data-first] .introIconGrid {
+    bottom: var(--bar-offset, calc(100vh - 100dvh));
   }
 }
 
