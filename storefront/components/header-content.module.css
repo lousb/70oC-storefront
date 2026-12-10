@@ -189,6 +189,35 @@
   line-height: 1.35;
 }
 
+/* Slides in from the left, slow and smooth; out a little quicker. */
+.menuPanel {
+  animation: menuIn 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.menuPanel[data-state="closing"] {
+  animation: menuOut 0.6s cubic-bezier(0.45, 0, 0.55, 1) both;
+  pointer-events: none;
+}
+
+@keyframes menuIn {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes menuOut {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menuPanel,
+  .menuPanel[data-state="closing"] {
+    animation: none;
+  }
+}
+
 .menuNav {
   display: flex;
   flex-direction: column;

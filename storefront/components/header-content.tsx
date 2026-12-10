@@ -183,10 +183,13 @@ function MobileMenuPanel({
   pathname,
   description,
   infoLinks,
+  state,
 }: {
   pathname: string;
   description: string;
   infoLinks: InfoLinks;
+  /** "open" slides in, "closing" slides out (header-content.module.css) */
+  state: "open" | "closing";
 }) {
   const clockDisplay = useSydneyClock();
   const temp = useSydneyTemperature();
@@ -194,6 +197,7 @@ function MobileMenuPanel({
   return (
     <div
       className={s.menuPanel}
+      data-state={state}
       role="dialog"
       aria-modal="true"
       aria-label="Main menu"
@@ -271,6 +275,17 @@ function MobileTriggers({
 
   const isMenuOpen = activePanel === "menu";
   const isCartOpen = activePanel === "cart";
+
+  // Keeps the menu mounted while it slides out.
+  const [menuRendered, setMenuRendered] = useState(false);
+  useEffect(() => {
+    if (isMenuOpen) {
+      setMenuRendered(true);
+      return;
+    }
+    const t = setTimeout(() => setMenuRendered(false), 650);
+    return () => clearTimeout(t);
+  }, [isMenuOpen]);
   const cartQuantity = cart?.totalQuantity ?? 0;
 
   return (
@@ -297,12 +312,13 @@ function MobileTriggers({
         {isCartOpen ? "Close" : `Cart (${cartQuantity})`}
       </button>
 
-      {isMenuOpen &&
+      {(isMenuOpen || menuRendered) &&
         createPortal(
           <MobileMenuPanel
             pathname={pathname}
             description={description}
             infoLinks={infoLinks}
+            state={isMenuOpen ? "open" : "closing"}
           />,
           document.body,
         )}

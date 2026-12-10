@@ -20,6 +20,9 @@ export type PageCapture = {
   canvas: HTMLCanvasElement;
   scrollX: number;
   scrollY: number;
+  /** viewport height when it was taken (phones: changes as the browser
+   *  bar shows/hides) */
+  viewH: number;
   /** extra CSS px captured above / below the viewport */
   padTop: number;
   padBottom: number;
@@ -120,7 +123,7 @@ export async function capturePage({
   });
   context.timeout = 8000;
   const canvas = await domToCanvas(context);
-  return { canvas, scrollX: sx, scrollY: sy, padTop: pad, padBottom };
+  return { canvas, scrollX: sx, scrollY: sy, viewH: vh, padTop: pad, padBottom };
   } finally {
     for (const el of stickies) el.removeAttribute(STICKY_ATTR);
   }

@@ -143,6 +143,21 @@ main {
    still paints the page and gives the header/logo blend its backdrop). */
 html {
   background-color: #000;
+  /* No sideways scroll, on phones especially (iOS ignores overflow on
+     body alone). clip, not hidden, so neither html nor body becomes a
+     scroll container (that would break position: sticky). */
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+}
+
+/* Fog on the glass (components/lab/fog-hover/sauna-fog.ts): touch swipes
+   wipe it instead of scrolling. */
+html[data-fog-touch-lock],
+html[data-fog-touch-lock] body {
+  touch-action: none;
 }
 
 /* With a background on html, the header and floating logo's difference

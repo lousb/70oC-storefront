@@ -480,7 +480,7 @@ export function createSaunaFog({
   const refresh = () => {
     const res = config.bgResolution;
     if (page) {
-      const snapH = snapshot ? innerHeight + snapshot.padTop + snapshot.padBottom : innerHeight;
+      const snapH = snapshot ? snapshot.viewH + snapshot.padTop + snapshot.padBottom : innerHeight;
       bgCanvas.width = Math.max(1, Math.ceil(innerWidth * res));
       bgCanvas.height = Math.max(1, Math.ceil(snapH * res));
       if (snapshot) {
@@ -622,7 +622,17 @@ export function createSaunaFog({
     lastScrollY = y;
     lastScroll = performance.now();
   };
+  let lastW = innerWidth;
   const onResize = () => {
+    // Phones: the browser bar showing/hiding only changes the height.
+    // The snapshot mapping already follows innerHeight, so just resize the
+    // canvas and keep the fog (and the wiped areas) as they are.
+    if (innerWidth === lastW) {
+      renderer.setSize(innerWidth, innerHeight, false);
+      fogMaterial.uniforms.uRes.value.copy(renderer.getDrawingBufferSize(new THREE.Vector2()));
+      return;
+    }
+    lastW = innerWidth;
     resize();
     if (page) {
       // The old snapshot no longer matches the window: drop it, fade out, re-take next cycle
@@ -650,7 +660,20 @@ export function createSaunaFog({
   let prev = performance.now();
   let raf = 0;
 
+  // While the glass is fogged, native touch scrolling is switched off
+  // outright (html[data-fog-touch-lock], styles/globals.css) as well as
+  // via preventDefault, so a swipe can't slip into a scroll; the swipe
+  // handler above does the scrolling after TOUCH_LOCK_MS.
+  let touchLocked = false;
+  const syncTouchLock = () => {
+    const want = fogged();
+    if (want === touchLocked) return;
+    touchLocked = want;
+    document.documentElement.toggleAttribute("data-fog-touch-lock", want);
+  };
+
   const frame = (now: number) => {
+    syncTouchLock();
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - prev) / 1000);
     prev = now;
@@ -667,11 +690,14 @@ export function createSaunaFog({
       // Only ever snapshot while the glass is clear, just before the fog is due
       if (fog === 0 && fogDueSoon && !capturedThisCycle && !capturing && !config.whiteBackground) void takeSnapshot();
       if (snapshot) {
-        // Snapshot covers [-padTop, innerHeight + padBottom] of the page as it was when taken
-        const H = innerHeight + snapshot.padTop + snapshot.padBottom;
+        // Snapshot covers [-padTop, viewH + padBottom] of the page as it was when
+        // taken. Its own height, not today's innerHeight: on phones the
+        // browser bar changes innerHeight, which stretched the snapshot so
+        // it no longer lined up with the page.
+        const H = snapshot.viewH + snapshot.padTop + snapshot.padBottom;
         const dy = scrollY - snapshot.scrollY;
         fogMaterial.uniforms.uBgScale.value.set(1, innerHeight / H);
-        fogMaterial.uniforms.uBgOffset.value.set((scrollX - snapshot.scrollX) / innerWidth, (snapshot.padBottom - dy) / H);
+        fogMaterial.uniforms.uBgOffset.value.set((scrollX - snapshot.scrollX) / innerWidth, (snapshot.padBottom - dy + snapshot.viewH - innerHeight) / H);
       }
       if (config.scrollClearPx > 0 && fog > 0 && !leaving && scrolledWhileFogged >= config.scrollClearPx) {
         startFade(lastInputTouch ? Math.max(config.scrollFadeSeconds, TOUCH_SCROLL_FADE_S) : config.scrollFadeSeconds);
@@ -778,6 +804,7 @@ export function createSaunaFog({
       cancelAnimationFrame(raf);
       removeEventListener("resize", onResize);
       removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeAttribute("data-fog-touch-lock");
       removeEventListener("touchstart", onTouchStart);
       removeEventListener("touchmove", onTouchMove);
       removeEventListener("touchend", onTouchEnd);

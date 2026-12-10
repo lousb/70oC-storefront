@@ -70,7 +70,7 @@ export function Cart() {
       };
     }
     setShown(false);
-    const t = setTimeout(() => setRendered(false), 400);
+    const t = setTimeout(() => setRendered(false), 750); // > the slowest slide-out (cart.module.css)
     return () => clearTimeout(t);
   }, [isOpen]);
 
