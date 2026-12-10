@@ -53,6 +53,7 @@ export function AnchorCarouselSection({
   iconSrc,
   data,
   tones,
+  isFirst = false,
   isLast = false,
 }: {
   categoryTitle: string;
@@ -61,6 +62,7 @@ export function AnchorCarouselSection({
   data: AnchorCarouselData;
   tones: [string, string];
   /** Last anchor section: in ?scroll-pin its row comes to rest centred. */
+  isFirst?: boolean;
   isLast?: boolean;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -111,6 +113,7 @@ export function AnchorCarouselSection({
       aria-label={categoryTitle}
       data-snap-section
       data-scroll-pin={pin || undefined}
+      data-first={isFirst || undefined}
       data-last={isLast || undefined}
       data-current={(pin && isCurrent) || undefined}
     >

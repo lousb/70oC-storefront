@@ -78,6 +78,7 @@ export default async function Page() {
             // Only 2 tones needed now — the middle/intro view is always a
             // flat white background/icon tile, not an image or tone.
             tones={pickRandomTones(2) as [string, string]}
+            isFirst={index === 0}
             isLast={index === sections.length - 1}
           />
         );

@@ -316,6 +316,23 @@ picture > .slideImage {
   }
 }
 
+/* First section, mobile: it's the one you land on, when Safari's bottom
+   bar is showing. The section is 100vh (the full height with the bar
+   hidden), so its bottom sat behind the bar and hid the thumbnails.
+   Lift them by the bar's height (100vh - 100svh, 0 where there's no
+   bar) so they sit 20px above it, level with the fixed "0" / "OC". */
+@media (max-width: 768px) {
+  .section[data-first] .content {
+    bottom: calc(20px + 100vh - 100svh);
+  }
+
+  /* Title centred in the part of the screen you can actually see (above
+     the bar), not the full 100vh. */
+  .section[data-first] .textOverlay {
+    bottom: calc(100vh - 100svh);
+  }
+}
+
 
 /* ---- ?scroll-pin test option (lib/use-scroll-pin.ts), desktop ----
    The title and the thumbnails share one 80px row (the thumbnails'
