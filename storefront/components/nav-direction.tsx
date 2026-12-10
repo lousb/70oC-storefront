@@ -1,18 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { runHeroTransition } from "../lib/hero-transition";
 
-// Mobile product hero transition (styles/globals.css): tapping a product
-// card names that card's image "product-hero" for the transition, and the
-// product page's first gallery image takes the same name, so the browser
-// flies the image from the grid into its spot while the rest goes white.
-const HERO_ATTR = "data-vt-hero";
-const HERO_SOURCE = "data-vt-hero-source";
-const clearHero = () => {
-  document.documentElement.removeAttribute(HERO_ATTR);
-  document.querySelectorAll(`[${HERO_SOURCE}]`).forEach((el) => el.removeAttribute(HERO_SOURCE));
-};
+// Phones: product card -> product page uses its own hero transition
+// (lib/hero-transition.ts) instead of the view-transition crossfade.
 
 // Feeds the page transition (styles/globals.css) two facts, as attributes
 // on <html>, before each navigation's view transition starts:
@@ -24,13 +17,7 @@ const clearHero = () => {
 //                                    difference blend
 // Renders nothing.
 export function NavDirection() {
-  // Clear the hero naming once the new page's transition has played.
-  const pathname = usePathname();
-  useEffect(() => {
-    if (!document.documentElement.hasAttribute(HERO_ATTR)) return;
-    const t = window.setTimeout(clearHero, 1800);
-    return () => clearTimeout(t);
-  }, [pathname]);
+  const router = useRouter();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -58,20 +45,21 @@ export function NavDirection() {
       index = stack.length - 1;
       mark("forward", url.pathname, from);
 
-      // Phones, product card -> product page: hero image transition.
-      clearHero();
+      // Phones, product card -> product page: hero image transition. Stops
+      // the click here (capture phase) so the Link's own view transition
+      // never starts, and navigates itself.
       const cover = a.matches("[data-product-card]")
         ? a.querySelector("[data-product-card-cover]")
         : null;
       if (cover && url.pathname.startsWith("/products/") && matchMedia("(max-width: 768px)").matches) {
-        cover.setAttribute(HERO_SOURCE, "");
-        root.setAttribute(HERO_ATTR, "");
+        e.preventDefault();
+        e.stopPropagation();
+        runHeroTransition(cover, key, (href) => router.push(href));
       }
     };
 
     // Browser back / forward.
     const onPop = () => {
-      clearHero();
       const key = location.pathname + location.search;
       const from = pathOf(stack[index]);
       if (stack[index - 1] === key) {
@@ -91,7 +79,7 @@ export function NavDirection() {
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("popstate", onPop);
     };
-  }, []);
+  }, [router]);
 
   return null;
 }
