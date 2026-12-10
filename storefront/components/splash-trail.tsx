@@ -11,7 +11,9 @@ import s from "./splash-trail.module.css";
 export type SplashImage = { url: string; width: number; height: number };
 
 export type TrailConfig = {
-  /** px the cursor travels between images */
+  /** px the cursor travels between images; a new image also needs this
+   *  much clear space (x ROOM) from every image still on screen, so they
+   *  stay spread out and placed rather than piling up */
   spacing: number;
   /** image width in px (height follows its own ratio) */
   width: number;
@@ -32,16 +34,21 @@ export type TrailConfig = {
 };
 
 export const DEFAULT_TRAIL: TrailConfig = {
-  spacing: 90,
-  width: 240,
-  lifeMs: 700,
-  fadeMs: 450,
-  inMs: 250,
-  maxImages: 10,
-  startScale: 0.85,
+  spacing: 260,
+  width: 280,
+  lifeMs: 400,
+  fadeMs: 700,
+  inMs: 500,
+  maxImages: 4,
+  startScale: 0.97,
   rotation: 0,
   random: false,
 };
+
+// Share of `spacing` a new image needs clear of the others. Below 1 lets
+// the newest sit just off the one before it, so it still reads as a
+// trail while staying placed. 1 = fully spaced, lower = denser trail.
+const ROOM = 0.8;
 
 // Sized for the trail at 2x (retina), WebP at 95: crisp, light.
 function sized(url: string, width: number) {
@@ -82,6 +89,35 @@ export function SplashTrail({
     let index = 0;
     const timers = new Set<number>();
 
+    // Images still on screen and not already on their way out.
+    const live = () =>
+      Array.from(root.children).filter(
+        (c): c is HTMLImageElement => c instanceof HTMLImageElement && !c.dataset.leaving,
+      );
+
+    // Clear of every image still showing (centre to centre), so each one
+    // lands in its own space.
+    const hasRoom = (x: number, y: number) => {
+      const gap = configRef.current.spacing * ROOM;
+      return live().every(
+        (el) => Math.hypot(x - Number(el.dataset.x), y - Number(el.dataset.y)) >= gap,
+      );
+    };
+
+    // Oldest out gracefully (fade, not a hard cut) when over the max.
+    const retire = (el: HTMLImageElement) => {
+      const cfg = configRef.current;
+      el.dataset.leaving = "";
+      el.style.transition = `opacity ${cfg.fadeMs}ms ease-in`;
+      el.style.animation = "none";
+      el.style.opacity = "0";
+      const t = window.setTimeout(() => {
+        el.remove();
+        timers.delete(t);
+      }, cfg.fadeMs + 50);
+      timers.add(t);
+    };
+
     const spawn = (x: number, y: number) => {
       const cfg = configRef.current;
       const pick = cfg.random ? Math.floor(Math.random() * images.length) : index++ % images.length;
@@ -94,13 +130,16 @@ export function SplashTrail({
       el.style.aspectRatio = `${image.width} / ${image.height}`;
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
+      el.dataset.x = String(x);
+      el.dataset.y = String(y);
       el.style.setProperty("--rot", `${(Math.random() * 2 - 1) * cfg.rotation}deg`);
       el.style.setProperty("--start", String(cfg.startScale));
       el.style.setProperty("--in", `${cfg.inMs}ms`);
       el.style.setProperty("--life", `${cfg.lifeMs}ms`);
       el.style.setProperty("--fade", `${cfg.fadeMs}ms`);
       root.appendChild(el);
-      while (root.childElementCount > Math.max(1, cfg.maxImages)) root.firstElementChild?.remove();
+      const showing = live();
+      for (let i = 0; i < showing.length - Math.max(1, cfg.maxImages); i++) retire(showing[i]);
       const t = window.setTimeout(() => {
         el.remove();
         timers.delete(t);
@@ -115,7 +154,7 @@ export function SplashTrail({
         spawn(x, y);
         return;
       }
-      if (Math.hypot(x - last.x, y - last.y) >= configRef.current.spacing) {
+      if (Math.hypot(x - last.x, y - last.y) >= configRef.current.spacing && hasRoom(x, y)) {
         last = { x, y };
         spawn(x, y);
       }

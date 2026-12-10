@@ -37,7 +37,7 @@ export const settings = defineType({
     defineField({
       name: "splashEnterLabel",
       title: "Entrance Splash Label",
-      description: 'The button that enters the site. Defaults to "Enter Site".',
+      description: 'The button that enters the site. Defaults to "Continue".',
       type: "string",
     }),
     defineField({

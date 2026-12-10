@@ -181,5 +181,5 @@
 /* Holds still through page transitions (styles/globals.css). The
    splash's decorative copy is left out (names must be unique). */
 .layer:not([data-decorative]) {
-  view-transition-name: site-logo;
+  /* view-transition-name: site-logo; (off: captured in the whole-page snapshot, see globals.css) */
 }

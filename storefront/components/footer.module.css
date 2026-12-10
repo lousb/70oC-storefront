@@ -61,7 +61,7 @@
 
 /* Page transition group (styles/globals.css). */
 .footer {
-  view-transition-name: page-footer;
+  /* view-transition-name: page-footer; (off: captured in the whole-page snapshot, see globals.css) */
 }
 
 .footer :global(a):hover {

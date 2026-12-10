@@ -11,9 +11,9 @@ import s from "./lab/fog-hover/fog-hover-lab.module.css";
 import { DEFAULT_TRAIL, type TrailConfig } from "./splash-trail";
 
 const SLIDERS: { key: keyof TrailConfig; label: string; min: number; max: number; step: number }[] = [
-  { key: "spacing", label: "Spacing (px)", min: 10, max: 400, step: 5 },
+  { key: "spacing", label: "Spacing (px)", min: 10, max: 1000, step: 10 },
   { key: "width", label: "Image width (px)", min: 60, max: 700, step: 10 },
-  { key: "maxImages", label: "Max images", min: 1, max: 40, step: 1 },
+  { key: "maxImages", label: "Max images", min: 1, max: 12, step: 1 },
   { key: "inMs", label: "Appear (ms)", min: 0, max: 1500, step: 10 },
   { key: "lifeMs", label: "Stay (ms)", min: 0, max: 5000, step: 50 },
   { key: "fadeMs", label: "Fade out (ms)", min: 0, max: 3000, step: 25 },

@@ -61,33 +61,35 @@ export const FloatingCategoryIcon = forwardRef<HTMLDivElement, { srcs: string[] 
     return (
       <div ref={ref} className={s.floatingIconTrack} aria-hidden="true">
         <div className={s.floatingIconBox}>
-          {icons.length === 1 ? (
-            <img
-              ref={(el) => {
-                iconRefs.current[0] = el;
-              }}
-              src={icons[0]}
-              alt=""
-              className={s.floatingIcon}
-            />
-          ) : (
-            <div
-              className={s.floatingIconStack}
-              style={{ ["--icon-count" as string]: icons.length }}
-            >
-              {icons.map((src, i) => (
-                <img
-                  key={i}
-                  ref={(el) => {
-                    iconRefs.current[i] = el;
-                  }}
-                  src={src}
-                  alt=""
-                  className={s.floatingIconStacked}
-                />
-              ))}
-            </div>
-          )}
+          {/* Every icon uses the same absolutely positioned .floatingIcon
+              img as the single-icon case (the stacked flex version showed a
+              washed-out box over the lower icon on the white panel). With
+              2 or 3 icons each gets a 1/n slice of the box height, 10% gap
+              between them, full width with object-fit: contain so it stays
+              centred, and turns on its own centre. */}
+          {icons.map((src, i) => {
+            const n = icons.length;
+            const style =
+              n === 1
+                ? undefined
+                : {
+                    top: `calc(${i} * ((100% - ${10 * (n - 1)}%) / ${n} + 10%))`,
+                    height: `calc((100% - ${10 * (n - 1)}%) / ${n})`,
+                    bottom: "auto",
+                  };
+            return (
+              <img
+                key={i}
+                ref={(el) => {
+                  iconRefs.current[i] = el;
+                }}
+                src={src}
+                alt=""
+                className={s.floatingIcon}
+                style={style}
+              />
+            );
+          })}
         </div>
       </div>
     );

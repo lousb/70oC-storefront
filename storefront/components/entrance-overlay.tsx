@@ -16,7 +16,9 @@ function markEntered() {
 }
 
 // Cursor trail settings: saved in this browser when tuned with ?trail.
-const TRAIL_STORAGE_KEY = "70oc-splash-trail";
+// Bump the version when DEFAULT_TRAIL changes, so old saved settings
+// don't override the new defaults.
+const TRAIL_STORAGE_KEY = "70oc-splash-trail-v3";
 
 // ============================================================
 // SPLASH SETTINGS: tweak the Enter Site splash here.
@@ -29,7 +31,7 @@ const TRAIL_STORAGE_KEY = "70oc-splash-trail";
 export const SPLASH = {
   // Copy fallbacks
   text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas tristique posuere velit, et feugiat lacus tempor non.",
-  enterLabel: "Enter Site",
+  enterLabel: "Continue",
 
   // Look
   background: "#fff",

@@ -2,124 +2,65 @@
 @import url("./utils.css");
 
 /* ---- Page transition (next-view-transitions) ----
-   Calm and seamless: only the content under the header (<main> and the
-   footer, groups "page-content" / "page-footer") cross-dissolves; the old
-   page fades out with a faint softening while the new one fades in,
-   overlapping, with no movement or resizing. The header and floating
-   logo ("site-header" / "site-logo") stay perfectly still on top;
-   everything else just swaps. Tweak the durations here. */
-main {
-  view-transition-name: page-content;
+   One calm whole-page cross-dissolve, no movement or resizing.
+
+   Nothing is given its own view-transition-name on purpose. The header
+   and floating logo use mix-blend-mode: difference, and a view
+   transition snapshot of a named element loses that blend (it showed as
+   the header/logo snapping black to white the instant a link was
+   clicked). Captured as part of the one page snapshot instead, their
+   colours are baked in exactly as they looked, on both the old and new
+   page.
+
+   The old and new snapshots fade on identical timing and are added
+   together (plus-lighter), so anything the same on both pages (the
+   header, the logo when it doesn't change colour) stays rock solid,
+   and only what differs dissolves. Tweak the duration/easing here. */
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: plus-lighter;
+  animation-duration: 900ms;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  animation-fill-mode: both;
+}
+
+::view-transition-old(root) {
+  animation-name: vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation-name: vt-fade-in;
 }
 
 @keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
   to {
     opacity: 0;
-    filter: blur(4px);
   }
 }
 
 @keyframes vt-fade-in {
   from {
     opacity: 0;
-    filter: blur(4px);
   }
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-
-/* No size/position morph between the old and new page (that was the
-   "jump"): the group just holds while the two dissolve. */
-::view-transition-group(page-content),
-::view-transition-group(page-footer) {
-  animation: none;
-}
-
-::view-transition-old(page-content),
-::view-transition-old(page-footer) {
-  animation: vt-fade-out 700ms cubic-bezier(0.45, 0, 0.55, 1) both;
-}
-
-::view-transition-new(page-content),
-::view-transition-new(page-footer) {
-  animation: vt-fade-in 1000ms cubic-bezier(0.45, 0, 0.55, 1) 200ms both;
-}
-
-/* Header + logo: they don't move, but they cross-fade from the old
-   page's look to the new one on the same timing as the content, so a
-   colour change (e.g. Home's plain white to the difference blend
-   elsewhere) is gradual, never a snap at the end. Their snapshots lose
-   the live blend, so each image gets it back individually: the old one
-   unless leaving Home, the new one unless arriving at Home. The image
-   pair is un-isolated so they blend with the page underneath. */
-::view-transition-group(site-header),
-::view-transition-group(site-logo) {
-  animation: none;
-}
-
-::view-transition-image-pair(site-header),
-::view-transition-image-pair(site-logo) {
-  isolation: auto;
-}
-
-::view-transition-old(site-header),
-::view-transition-old(site-logo) {
-  animation: vt-fade-out-plain 700ms cubic-bezier(0.45, 0, 0.55, 1) both;
-  mix-blend-mode: difference;
-}
-
-::view-transition-new(site-header),
-::view-transition-new(site-logo) {
-  animation: vt-fade-in-plain 1000ms cubic-bezier(0.45, 0, 0.55, 1) 200ms both;
-  mix-blend-mode: difference;
-}
-
-html[data-vt-from-home]::view-transition-old(site-header),
-html[data-vt-from-home]::view-transition-old(site-logo) {
-  mix-blend-mode: normal;
-}
-
-html[data-vt-to-home]::view-transition-new(site-header),
-html[data-vt-to-home]::view-transition-new(site-logo) {
-  mix-blend-mode: normal;
-}
-
-/* Between two non-Home pages the header and logo look the same, so no
-   cross-fade (it would dim them mid-way): just show the new one. */
-html:not([data-vt-from-home]):not([data-vt-to-home])::view-transition-old(site-header),
-html:not([data-vt-from-home]):not([data-vt-to-home])::view-transition-old(site-logo) {
-  display: none;
-}
-
-html:not([data-vt-from-home]):not([data-vt-to-home])::view-transition-new(site-header),
-html:not([data-vt-from-home]):not([data-vt-to-home])::view-transition-new(site-logo) {
-  animation: none;
-}
-
-@keyframes vt-fade-out-plain {
   to {
-    opacity: 0;
-  }
-}
-
-@keyframes vt-fade-in-plain {
-  from {
-    opacity: 0;
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(page-content),
-  ::view-transition-old(page-footer),
-  ::view-transition-new(page-content),
-  ::view-transition-new(page-footer),
-  ::view-transition-old(site-header),
-  ::view-transition-new(site-header),
-  ::view-transition-old(site-logo),
-  ::view-transition-new(site-logo) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     animation: none;
   }
 }

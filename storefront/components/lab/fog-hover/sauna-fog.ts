@@ -682,9 +682,14 @@ export function createSaunaFog({
   return {
     refresh,
     invalidate() {
-      // New page behind the glass: fade out, snapshot again next cycle
+      // New page behind the glass: fade out, snapshot again next cycle,
+      // and restart the idle timer so the fog waits the full idleMs on
+      // the new page (not whatever was left over from the last one).
       if (fog > 0) startFade(config.scrollFadeSeconds);
       capturedThisCycle = false;
+      pendingSteam = false;
+      lastMove = performance.now();
+      lastScroll = performance.now();
     },
     setConfig(patch) {
       const needsResize =

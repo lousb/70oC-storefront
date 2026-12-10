@@ -41,7 +41,7 @@
 
 /* Holds still through page transitions (styles/globals.css). */
 .layer {
-  view-transition-name: site-header;
+  /* view-transition-name: site-header; (off: captured in the whole-page snapshot, see globals.css) */
 }
 
 @media (max-width: 768px) {
