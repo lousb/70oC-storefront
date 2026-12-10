@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import s from "./entrance-overlay.module.css";
 import { renderTextLines, splitTextLines } from "../utils/text-lines";
+import { FloatingLogo } from "./floating-logo";
 
 // Basic full-screen intro — mounted once in the root layout, so (per how
 // the App Router works) its mount effect only fires on a real browser
@@ -87,6 +88,16 @@ export function EntranceOverlay() {
 
   return (
     <div className={s.overlay} data-hiding={hiding}>
+      {/* The 70oC mark fades in once the last line has landed, in exactly
+          its homepage position, so it hands straight over to the real
+          logo underneath as the splash fades away. */}
+      <div
+        className={s.logo}
+        data-revealed={revealed}
+        style={{ transitionDelay: `${REVEAL_TOTAL_MS}ms` }}
+      >
+        <FloatingLogo decorative />
+      </div>
       {/* Only the sentence is centered; the button hangs below it
           (absolutely positioned) so it doesn't shift the sentence up. */}
       <div className={s.content} data-hiding={hiding}>
@@ -105,7 +116,15 @@ export function EntranceOverlay() {
         className={s.enter}
         data-revealed={revealed}
         style={{ transitionDelay: `${REVEAL_TOTAL_MS + BUTTON_DELAY_MS}ms` }}
-        onClick={() => setHiding(true)}
+        onClick={() => {
+          setHiding(true);
+          // Cues the home sections' entrance (thumbnails 1, 2, 3, then
+          // the title, see anchor-carousel-section.module.css). Cleared
+          // once it has played so later visits to Home don't replay it.
+          const root = document.documentElement;
+          root.setAttribute("data-entering", "");
+          window.setTimeout(() => root.removeAttribute("data-entering"), 2500);
+        }}
         disabled={hiding}
       >
         Enter Site

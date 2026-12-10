@@ -243,3 +243,59 @@
     grid-column: 15 / span 4;
   }
 }
+
+
+/* ================= Mobile — updated design (Dec 2026) =================
+   Set-Up-Components/Footer/Updated Design/Footer.pdf (360 wide, 12px
+   type, 1.35 line-height = 16.2px lines):
+   - icon row first: six 40px icons spread edge to edge (16px gaps at
+     360), its top at 380px, i.e. centred on an 800px screen (so
+     50svh - 20px here)
+   - Shop's line at 728px, 308px below the icons' top
+   - 22px line pitch in every list, 52px from the last line of one
+     section to the next section's label (Newsletter included)
+   - 80px under the newsletter rule to the end of the footer */
+@media (max-width: 768px) {
+  .footer {
+    min-height: 0;
+    align-content: start;
+    row-gap: calc(52px - 1.35em);
+    padding-top: calc(50svh - 20px);
+    padding-bottom: 80px;
+  }
+
+  .iconRow {
+    grid-row: 1;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0;
+    /* Icons end at 420, Shop's line starts at 728 (row-gap included). */
+    margin-bottom: calc(308px - (52px - 1.35em));
+  }
+
+  .iconLink img {
+    display: block;
+    width: 40px;
+    height: 40px;
+  }
+
+  .shop {
+    grid-row: 2;
+  }
+
+  .info {
+    grid-row: 3;
+  }
+
+  .connect {
+    grid-row: 4;
+  }
+
+  .newsletter {
+    grid-row: 5;
+  }
+
+  .list {
+    gap: calc(22px - 1.35em);
+  }
+}

@@ -1,7 +1,10 @@
+import { anchorIcon } from "./documents/anchor-icon";
 import { collection } from "./documents/collection";
+import { legalPage } from "./documents/legal-page";
 import { page } from "./documents/page";
 import { post } from "./documents/post";
 import { product } from "./documents/product";
+import { productCategory } from "./documents/product-category";
 import { productInfoBlock } from "./documents/product-info-block";
 import { productVariant } from "./documents/product-variant";
 import { review } from "./documents/review";
@@ -52,10 +55,13 @@ export const schemaTypes = [
   shop,
   archive,
   // Documents
+  anchorIcon,
   collection,
+  legalPage,
   page,
   post,
   product,
+  productCategory,
   productInfoBlock,
   productVariant,
   review,

@@ -14,7 +14,9 @@ export const urlForImage = (source: any) => {
     return undefined;
   }
 
-  return imageBuilder?.image(source).auto("format").fit("max");
+  // No auto("format"): Sanity would re-encode to WebP/AVIF at its default
+  // quality. Originals are served as uploaded.
+  return imageBuilder?.image(source).fit("max");
 };
 
 export function resolveOpenGraphImage(image: any, width = 1200, height = 627) {

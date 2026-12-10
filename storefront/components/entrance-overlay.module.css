@@ -66,6 +66,19 @@
   transform: translateY(0);
 }
 
+/* Splash copy of the floating 70oC mark (see entrance-overlay.tsx). Its
+   own pieces are position: fixed, so they sit exactly where the real
+   logo does. */
+.logo {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.logo[data-revealed="true"] {
+  opacity: 1;
+}
+
 /* "Enter Site": same text style as the sentence, underlined like the
    site's other text buttons (.underlined in product-grid.module.css).
    Fades/rises in after the last word, using the same motion as .word;

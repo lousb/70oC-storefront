@@ -14,6 +14,10 @@ import { CART_OPEN_EVENT, useCart } from "./cart-context";
 import { useProductAnchors } from "./product-anchors";
 import s from "./cart.module.css";
 
+// Order note ("Additional comments"), kept per browser so it survives a
+// refresh, and sent to Shopify as the order's note at checkout.
+const NOTE_STORAGE_KEY = "70oc-cart-note";
+
 type MerchandiseSearchParams = {
   [key: string]: string;
 };
@@ -26,8 +30,25 @@ export function Cart() {
   // the corner triggers rendered in header-content.tsx ("Cart (n)" /
   // "Close", and "Menu" for cross-navigation) can open/close it and
   // switch straight to the Menu panel — see mobile-panel-context.tsx.
-  const { activePanel, close: closeMobilePanel, openCart: openMobileCart } = useMobilePanel();
+  const {
+    activePanel,
+    close: closeMobilePanel,
+    openCart: openMobileCart,
+    openMenu: openMobileMenu,
+  } = useMobilePanel();
   const [desktopOpen, setDesktopOpen] = useState(false);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    try {
+      setNote(localStorage.getItem(NOTE_STORAGE_KEY) ?? "");
+    } catch {}
+  }, []);
+  const updateNote = (value: string) => {
+    setNote(value);
+    try {
+      localStorage.setItem(NOTE_STORAGE_KEY, value);
+    } catch {}
+  };
   const isMobileCartOpen = activePanel === "cart";
   const isOpen = desktopOpen || isMobileCartOpen;
 
@@ -134,6 +155,14 @@ export function Cart() {
             aria-label="Shopping cart"
             aria-modal="true"
           >
+            {/* Mobile: the cart sits above the floating header, so it
+                carries its own "Menu" / "Close" corner triggers (16px
+                from the top, per the mobile cart reference). */}
+            <div className={s.mobileCartTriggers}>
+              <button type="button" onClick={openMobileMenu}>Menu</button>
+              <button type="button" onClick={closeCart}>Close</button>
+            </div>
+
             {/* Desktop: "Cart (n)" left, "Close" right, on the site
                 header's top line (Set-Up-Components/Cart). */}
             <div className={s.cartHeader}>
@@ -172,7 +201,7 @@ export function Cart() {
                       // a quantity when they apply (the reference has no
                       // stepper, so quantity is shown rather than edited).
                       const productLine = [
-                        item.merchandise.product.title,
+                        anchor?.title || item.merchandise.product.title,
                         hasVariant ? item.merchandise.title : null,
                       ]
                         .filter(Boolean)
@@ -222,10 +251,18 @@ export function Cart() {
                             {anchor && (
                               <Link href={merchandiseUrl} onClick={closeCart} className={s.itemTitle}>
                                 {productLine}
-                                {item.quantity > 1 && ` \u00d7 ${item.quantity}`}
                               </Link>
                             )}
-                            <DeleteItemButton item={item} optimisticUpdate={updateCartItem} />
+                            {/* "−  1  +" left, "Remove" right, on the
+                                image's bottom edge. */}
+                            <div className={s.itemBottomLine}>
+                              <div className={s.qtyControl}>
+                                <EditItemQuantityButton item={item} type="minus" optimisticUpdate={updateCartItem} />
+                                <span className={s.qtyValue} aria-label="Quantity">{item.quantity}</span>
+                                <EditItemQuantityButton item={item} type="plus" optimisticUpdate={updateCartItem} />
+                              </div>
+                              <DeleteItemButton item={item} optimisticUpdate={updateCartItem} />
+                            </div>
                           </div>
 
                         </li>
@@ -234,8 +271,19 @@ export function Cart() {
                 </ul>
 
                 <div className={s.cartFooter}>
+                  <label className={s.noteField}>
+                    <span className={s.visuallyHidden}>Additional notes or messages</span>
+                    <textarea
+                      className={s.noteInput}
+                      placeholder="Additional Notes/Messages"
+                      rows={4}
+                      maxLength={500}
+                      value={note}
+                      onChange={(e) => updateNote(e.target.value)}
+                    />
+                  </label>
                   <p className={s.shippingNote}>Shipping &amp; taxes calculated at checkout.</p>
-                  <form action={() => { redirectToCheckout(cart); }}>
+                  <form className={s.checkoutForm} action={() => { redirectToCheckout(cart, note); }}>
                     <CheckoutButton
                       total={formatTotal(cart.cost.totalAmount.amount, cart.cost.totalAmount.currencyCode)}
                     />
@@ -273,7 +321,7 @@ function formatMoney(amount: string, currencyCode: string) {
 function CheckoutButton({ total }: { total: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={s.checkoutButton} data-pending={pending}>
+    <button type="submit" disabled={pending} className={`${s.checkoutButton} ${s.checkoutBar}`} data-pending={pending}>
       <span>{pending ? "Redirecting…" : "Checkout"}</span>
       <span>{total}</span>
     </button>

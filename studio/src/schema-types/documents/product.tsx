@@ -38,16 +38,60 @@ export const product = defineType({
       options: { field: "store.slug.current" },
     }),
     defineField({
-      name: "category",
-      title: "Category",
+      name: "productName",
+      title: "Product Name",
       type: "string",
       group: "editorial",
-      description: "Which of the 6 Home sections this product belongs to.",
+      description:
+        'The full name shown on the site, e.g. "Pressure 001 - Sauna Hair Mask (10 Pack)". Where a layout shows the name on two lines (product page, cart), the part before " - " is the small top line. Leave empty to use the Shopify title with the anchor and number.',
+      validation: (Rule) => Rule.max(120),
+    }),
+    defineField({
+      name: "category",
+      title: "Anchor Category",
+      type: "string",
+      group: "editorial",
+      description:
+        "Which of the 6 Home anchors this product belongs to. Drives the shop's anchor filter and the product page's small icon. Optional, e.g. a kit that spans several anchors can be left empty.",
       options: {
         list: HOME_CATEGORIES,
         layout: "dropdown",
       },
       components: { input: AnchorCategoryInput },
+    }),
+    defineField({
+      name: "productCategory",
+      title: "Product Category",
+      type: "reference",
+      to: [{ type: "productCategory" }],
+      group: "editorial",
+      description:
+        "Drives the shop's product category filter. Add or rename categories under Product Categories.",
+    }),
+    defineField({
+      name: "hoverImage",
+      title: "Hover Image",
+      type: "image",
+      options: { hotspot: true },
+      group: "editorial",
+      description:
+        "Shown when hovering this product in the shop. Leave empty to use its anchor's Home Image 1.",
+    }),
+    defineField({
+      name: "anchorIcon",
+      title: "Hover Icon",
+      type: "reference",
+      to: [{ type: "anchorIcon" }],
+      group: "editorial",
+      description:
+        "Pick from Anchors. Shown over the hover image in the shop, and as the large rotating icon in the centre of the product page. Replacing the artwork under Anchors updates it here too. Leave empty for no icon in either place.",
+    }),
+    defineField({
+      // Legacy direct upload, replaced by the Anchor Icon pick above.
+      name: "hoverIcon",
+      title: "Hover Icon (legacy upload)",
+      type: "image",
+      hidden: true,
     }),
     defineField({
       name: "relatedProducts",
@@ -192,6 +236,7 @@ export const product = defineType({
       priceRange: "store.priceRange",
       status: "store.status",
       title: "store.title",
+      productName: "productName",
       variants: "store.variants",
     },
     prepare(selection) {
@@ -201,9 +246,11 @@ export const product = defineType({
         previewImageUrl,
         priceRange,
         status,
-        title,
+        title: shopifyTitle,
+        productName,
         variants,
       } = selection;
+      const title = productName?.trim() || shopifyTitle;
 
       const optionCount = options?.length;
       const variantCount = variants?.length;

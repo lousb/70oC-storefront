@@ -1,4 +1,4 @@
-import NextImage from "next/image";
+import { FadeImage } from "./fade-image";
 import { MediaItem } from "./media-item";
 import { urlForImage } from "../sanity/utils";
 
@@ -64,7 +64,7 @@ export function StoryMedia({
   const height = Math.round(width / aspect);
 
   return (
-    <NextImage
+    <FadeImage
       className={className}
       src={src}
       width={width}
@@ -72,8 +72,7 @@ export function StoryMedia({
       alt={media.image?.alt || ""}
       sizes={sizes}
       priority={priority}
-      placeholder={media.image?.lqip ? "blur" : "empty"}
-      blurDataURL={media.image?.lqip || undefined}
+      lqip={media.image?.lqip}
       style={{ display: "block", width: "100%", height: "auto" }}
     />
   );

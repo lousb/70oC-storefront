@@ -2,24 +2,38 @@ import { ProductGrid } from "../../components/product-grid";
 import { pickRandomTones } from "../../lib/demo-tones";
 import type { ListedProduct } from "../../components/product-card";
 import { sanityFetch } from "../../data/sanity/";
-import { ALL_PRODUCTS_QUERY, HOME_QUERY } from "../../data/sanity/queries";
+import {
+  ALL_PRODUCTS_QUERY,
+  HOME_QUERY,
+  PRODUCT_CATEGORIES_QUERY,
+} from "../../data/sanity/queries";
 import { urlForImage } from "../../sanity/utils";
-import { getAnchors, anchorLabel, anchorIcon } from "../../lib/anchors";
+import { getAnchors, anchorLabel } from "../../lib/anchors";
 
-export default async function Page() {
-  const [{ data }, { data: home }, anchors] = await Promise.all([
-    sanityFetch({ query: ALL_PRODUCTS_QUERY, stega: false }),
-    sanityFetch({ query: HOME_QUERY, stega: false }),
-    getAnchors(),
-  ]);
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; anchor?: string }>;
+}) {
+  // ?category=Hair Masks (footer Shop links) / ?anchor=Pressure preselect
+  // the shop filters.
+  const { category: categoryParam, anchor: anchorParam } = await searchParams;
+  const [{ data }, { data: home }, { data: productCategories }, anchors] =
+    await Promise.all([
+      sanityFetch({ query: ALL_PRODUCTS_QUERY, stega: false }),
+      sanityFetch({ query: HOME_QUERY, stega: false }),
+      sanityFetch({ query: PRODUCT_CATEGORIES_QUERY, stega: false }),
+      getAnchors(),
+    ]);
 
   // Hover state on each card: its anchor's Home section Image 1 (keyed by
   // the locked upper-case sectionName, e.g. "PRESSURE", which is the same
   // value products store as `category`).
-  const anchorImages: Record<string, string> = {};
+  const anchorImages: Record<string, { url: string; lqip: string | null }> = {};
   for (const section of home?.sections ?? []) {
-    const url = urlForImage(section.image1)?.width(1200).url();
-    if (section.sectionName && url) anchorImages[section.sectionName] = url;
+    const url = urlForImage(section.image1)?.url();
+    if (section.sectionName && url)
+      anchorImages[section.sectionName] = { url, lqip: section.image1?.lqip ?? null };
   }
 
   // Fallback tones only cover products with no gallery image in Studio yet
@@ -27,29 +41,55 @@ export default async function Page() {
   // real photo.
   const tones = pickRandomTones(data.length);
 
-  const products: ListedProduct[] = data.map((product, i) => ({
-    id: product._id,
-    slug: product.slug ?? "",
-    // Position within its own category (see ALL_PRODUCTS_QUERY), matching
-    // the product page's "Pressure 001".
-    index: product.categoryPosition
-      ? String(product.categoryPosition).padStart(3, "0")
-      : "",
-    category: anchorLabel(anchors, product.category) ?? "Uncategorised",
-    title: product.title ?? "Untitled",
-    price: product.price,
-    imageUrl: product.imageUrl,
-    hoverImageUrl: product.category ? anchorImages[product.category] ?? null : null,
-    iconSlug: anchorIcon(anchors, product.category),
-    color: tones[i],
-  }));
+  const products: ListedProduct[] = data.map((product, i) => {
+    const anchor = anchorLabel(anchors, product.category);
+    const customName = product.productName?.trim();
+    return {
+      id: product._id,
+      slug: product.slug ?? "",
+      // Studio "Product Name" replaces the whole caption when set.
+      // Otherwise: position within its own anchor (see ALL_PRODUCTS_QUERY),
+      // anchor, Shopify title - matching the product page's "Pressure 001".
+      name: customName || null,
+      index:
+        !customName && product.categoryPosition
+          ? String(product.categoryPosition).padStart(3, "0")
+          : "",
+      anchor,
+      category: customName ? "" : anchor ?? "",
+      productCategory: product.productCategory ?? null,
+      title: product.title ?? "Untitled",
+      price: product.price,
+      imageUrl: product.imageUrl,
+      imageLqip: product.imageLqip ?? null,
+      ...(() => {
+        const own = urlForImage(product.hoverImage)?.url();
+        if (own) return { hoverImageUrl: own, hoverLqip: product.hoverImage?.lqip ?? null };
+        const fallback = product.category ? anchorImages[product.category] : null;
+        return { hoverImageUrl: fallback?.url ?? null, hoverLqip: fallback?.lqip ?? null };
+      })(),
+      hoverIconUrl: product.hoverIconUrl ?? null,
+      color: tones[i],
+    };
+  });
 
   return (
     <div>
       {products.length === 0 ? (
         <p>No products yet.</p>
       ) : (
-        <ProductGrid products={products} anchors={anchors.ordered} />
+        <ProductGrid
+          // Remount when the URL's filters change (e.g. a footer link
+          // clicked while already on the shop) so they're re-applied.
+          key={`${categoryParam ?? ""}|${anchorParam ?? ""}`}
+          initialProductCategory={categoryParam ?? null}
+          initialAnchor={anchorParam ?? null}
+          products={products}
+          anchors={anchors.ordered}
+          productCategories={(productCategories ?? []).filter(
+            (c): c is string => !!c,
+          )}
+        />
       )}
     </div>
   );

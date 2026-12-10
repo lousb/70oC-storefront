@@ -34,12 +34,15 @@ export function ReviewRow({
       >
         <span className={s.reviewName}>{review.name}</span>
         <span className={s.reviewAnchor}>
-          {review.anchor.iconSlug && (
+          {review.anchor.icon && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={`/icons/categories/${review.anchor.iconSlug}.svg`}
+              src={review.anchor.icon.badgeSrc}
               alt=""
               className={s.reviewAnchorIcon}
+              // Uploaded icons are black - flip to white on the black
+              // reviews background, like the built-in white badges.
+              style={review.anchor.icon.badgeIsBlack ? { filter: "invert(1)" } : undefined}
             />
           )}
           {review.anchor.label}

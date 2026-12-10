@@ -752,3 +752,252 @@
     );
   }
 }
+
+/* ================= Mobile — updated design (Dec 2026) =================
+   Set-Up-Components/Cart (with grid)/New Design/❗Cart/Page Furniture.pdf
+   (360 x 800, 12px type, 1.35 line-height = 16.2px lines):
+   - first item's text line at 143px; the 72px square image sits 4px
+     lower (147-219)
+   - product title line 22px under "Pressure 001"
+   - "Remove" right-aligned, its line 60px under the first line, so it
+     sits on the image's bottom edge
+   - grey shipping note line at 708px. The reference shows no checkout
+     bar; the existing bar is kept under the note until confirmed. */
+@media (max-width: 767px) {
+  .cart {
+    padding-top: 143px;
+  }
+
+  .itemImageLink {
+    margin-top: 4px;
+  }
+
+  .itemInfo {
+    min-height: calc(60px + 1.35em);
+  }
+
+  .itemInfo > .itemTitle {
+    margin-top: calc(22px - 1.35em);
+  }
+
+  .itemInfo > form {
+    align-self: flex-end;
+  }
+
+  .removeButton {
+    text-align: right;
+  }
+}
+
+/* ================= Cart additions (Dec 2026), desktop + mobile =========
+   - item: "−  1  +" quantity control left and "Remove" right, on one line
+     sitting on the image's bottom edge (the mobile reference's Remove
+     position, now on desktop too)
+   - "Additional comments": one-line underlined field that grows as you
+     type, sent as the Shopify order note
+   - checkout: a thick, full-width black bar flush to the bottom and
+     sides of the panel, same treatment as the product page's mobile Add
+     to Cart bar (20px padding, "Checkout" left, total right) */
+.itemBottomLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.qtyControl {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.qtyControl .qtyButton {
+  width: auto;
+  height: auto;
+  padding: 0;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  opacity: 1;
+}
+
+.qtyControl .qtyButton:hover {
+  opacity: 0.35;
+}
+
+.qtyValue {
+  min-width: 1ch;
+  text-align: center;
+}
+
+.itemBottomLine .removeButton {
+  padding: 0;
+  font: inherit;
+  text-decoration: none;
+  opacity: 1;
+}
+
+.itemBottomLine .removeButton:hover {
+  opacity: 0.35;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Additional Notes/Messages: a 1px black box, 10px inner padding, four
+   lines tall, grey placeholder (same grey as the shipping note). */
+.noteField {
+  display: block;
+  margin-bottom: 24px;
+}
+
+.noteInput {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  height: calc(4 * 1.35em + 20px);
+  padding: 10px;
+  border: 1px solid #000;
+  border-radius: 0;
+  outline: none;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  line-height: 1.35;
+  resize: none;
+  overflow-y: auto;
+}
+
+.noteInput::placeholder {
+  color: rgba(0, 0, 0, 0.5);
+  opacity: 1;
+}
+
+.cartFooter .checkoutForm {
+  margin-inline: calc(-1 * var(--grid-margin));
+}
+
+.cartFooter .checkoutBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 20px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  line-height: var(--mobile-cart-btn-h);
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.cartFooter .checkoutBar[data-pending="true"] {
+  opacity: 0.7;
+}
+
+/* Desktop drawer: the bar sits flush on the drawer's bottom edge (the
+   "0"/"OC" marks are in columns 6/13, clear of the drawer). */
+@media (min-width: 768px) {
+  .cart {
+    padding-bottom: 0;
+  }
+
+  .itemInfo {
+    min-height: calc(60px + 1.35em);
+  }
+
+  .itemInfo > .itemTitle {
+    margin-top: calc(22px - 1.35em);
+  }
+
+  .itemImageLink {
+    margin-top: 4px;
+  }
+
+  .shippingNote {
+    margin: 0 0 20px;
+  }
+}
+
+/* Mobile takeover: bar flush on the screen's bottom edge. The cart now
+   covers the floating logo (the reference shows none), so the note just
+   sits 20px above the bar. */
+@media (max-width: 767px) {
+  .cart,
+  :global(body:has([data-mobile-cart-bar])) .cart {
+    padding-bottom: 0;
+  }
+
+  .shippingNote {
+    margin: 0 0 20px;
+  }
+}
+
+
+/* Cart on top of everything, the floating header and logo included, on
+   every screen size (the header layer is 550 / 850 on mobile, the logo
+   500 / 860). */
+.cart {
+  z-index: 1000;
+}
+
+.overlay {
+  z-index: 999;
+}
+
+@media (min-width: 768px) {
+  .cart {
+    z-index: 1000;
+  }
+
+  .overlay {
+    z-index: 999;
+  }
+}
+
+@media (max-width: 767px) {
+  .cart {
+    z-index: 1000;
+  }
+}
+
+/* Mobile corner triggers inside the cart (the header's own ones are
+   underneath it now). */
+.mobileCartTriggers {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .mobileCartTriggers {
+    position: absolute;
+    top: 16px;
+    left: var(--grid-margin);
+    right: var(--grid-margin);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .mobileCartTriggers button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+}

@@ -32,6 +32,7 @@ export const link = defineType({
           { title: "URL", value: "href" },
           { title: "Home", value: "home" },
           { title: "PLP - All Products", value: "plp" },
+          { title: "Shop - Product Category", value: "productCategory" },
           { title: "Page", value: "page" },
           { title: "Product", value: "product" },
           { title: "Collection", value: "collection" },
@@ -58,13 +59,29 @@ export const link = defineType({
       title: "Page",
       type: "reference",
       weak: true,
-      to: [{ type: "page" }],
+      to: [{ type: "page" }, { type: "legalPage" }],
       hidden: ({ parent }) => parent?.linkType !== "page",
       validation: (rule) =>
         // Custom validation to ensure page reference is provided if the link type is 'page'
         rule.custom((value, context: any) => {
           if (context.parent?.linkType === "page" && !value) {
             return "Page reference is required when Link Type is Page";
+          }
+          return true;
+        }),
+    }),
+    defineField({
+      name: "productCategory",
+      title: "Product Category",
+      type: "reference",
+      weak: true,
+      to: [{ type: "productCategory" }],
+      description: "Opens the shop filtered to this category.",
+      hidden: ({ parent }) => parent?.linkType !== "productCategory",
+      validation: (rule) =>
+        rule.custom((value, context: any) => {
+          if (context.parent?.linkType === "productCategory" && !value) {
+            return "Pick a Product Category";
           }
           return true;
         }),
@@ -129,6 +146,8 @@ export const link = defineType({
       linkType: "linkType",
       label: "label",
       pageName: "page.name",
+      pageTitle: "page.title",
+      categoryName: "productCategory.title",
       productName: "product.store.title",
       collectionName: "collection.store.title",
       href: "href",
@@ -148,7 +167,9 @@ export const link = defineType({
           : selection.linkType === "plp"
             ? "All Products Page"
             : selection.linkType === "page"
-              ? selection.pageName
+              ? selection.pageName ?? selection.pageTitle
+              : selection.linkType === "productCategory"
+                ? selection.categoryName
               : selection.linkType === "product"
                 ? selection.productName
                 : selection.linkType === "collection"
@@ -164,6 +185,8 @@ export const link = defineType({
               ? "-> /collections/all"
               : selection.linkType === "page"
                 ? `-> /${selection.pageSlug}`
+                : selection.linkType === "productCategory"
+                  ? `-> /products (${selection.categoryName ?? "category"})`
                 : selection.linkType === "product"
                   ? `-> /products/${selection.productSlug}`
                   : selection.linkType === "collection"

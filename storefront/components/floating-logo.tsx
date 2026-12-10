@@ -23,22 +23,32 @@ import s from "./floating-logo.module.css";
 //
 // This is only the logo — the rest of the header (nav, cart, links) is
 // untouched and handled separately in <Header/>.
-export function FloatingLogo() {
-  return (
-    <div className={s.layer}>
-      <Link href="/" aria-label="70oC — Home" className={`${s.hit} ${s.seven}`}>
+export function FloatingLogo({ decorative = false }: { decorative?: boolean } = {}) {
+  // `decorative`: a non-interactive copy (plain spans, no links) for the
+  // entrance splash, which shows the mark in its exact homepage position.
+  const Glyph = ({ className, src }: { className: string; src: string }) =>
+    decorative ? (
+      <span className={`${s.hit} ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo/7.svg" alt="" className={s.icon} />
+        <img src={src} alt="" className={s.icon} />
+      </span>
+    ) : (
+      <Link href="/" aria-label="70oC — Home" className={`${s.hit} ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className={s.icon} />
       </Link>
+    );
+
+  return (
+    <div
+      className={s.layer}
+      data-decorative={decorative || undefined}
+      aria-hidden={decorative || undefined}
+    >
+      <Glyph className={s.seven} src="/logo/7.svg" />
       <div className={s.gridLayer}>
-        <Link href="/" aria-label="70oC — Home" className={`${s.hit} ${s.zero}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo/0.svg" alt="" className={s.icon} />
-        </Link>
-        <Link href="/" aria-label="70oC — Home" className={`${s.hit} ${s.oc}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo/oc.svg" alt="" className={s.icon} />
-        </Link>
+        <Glyph className={s.zero} src="/logo/0.svg" />
+        <Glyph className={s.oc} src="/logo/oc.svg" />
       </div>
     </div>
   );

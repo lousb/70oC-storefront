@@ -7,7 +7,9 @@ import { createContext, useContext, type ReactNode } from "react";
 // root layout's <Header> fetches them once (ALL_PRODUCTS_QUERY) and hands
 // them down as a handle -> { anchor, index } map so the cart can show
 // "Pressure 001" above each title, matching Set-Up-Components/Cart.
-export type ProductAnchor = { anchor: string; index: string };
+// `title` (when set) is the Studio "Product Name"'s title part and
+// replaces the Shopify title on the item line.
+export type ProductAnchor = { anchor: string; index: string; title?: string };
 export type ProductAnchorMap = Record<string, ProductAnchor>;
 
 const ProductAnchorsContext = createContext<ProductAnchorMap>({});

@@ -4,6 +4,8 @@
 // page shows the same reviews. This file just holds the shape
 // the reviews UI works with, plus small formatting helpers.
 
+import type { AnchorIcon } from "../../../lib/anchor-icons";
+
 export type Review = {
   id: string;
   name: string;
@@ -21,7 +23,7 @@ export type Review = {
 
 export type ReviewAnchor = {
   label: string | null;
-  iconSlug: string | null;
+  icon: AnchorIcon | null;
   number: string | null;
 };
 

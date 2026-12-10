@@ -123,7 +123,7 @@ export function Gallery({
             mediaType={item.mediaType}
             image={item.image}
             video={item.video ?? undefined}
-            sizes="50vw"
+            sizes="(max-width: 768px) 100vw, 50vw"
           />
         )}
       </div>

@@ -1,3 +1,4 @@
+import { Link } from "next-view-transitions";
 import SanityLink from "./sanity-link";
 import Newsletter from "./newsletter";
 import FooterIconRow from "./footer-icon-row";
@@ -10,6 +11,15 @@ import s from "./footer.module.css";
 // we always know their labels even before an editor fills in the actual
 // link — unlike Shop/Connect, which are free-form lists with no fixed
 // labels to fall back on.
+// Where each Information link goes when Site Settings has no link for it:
+// the matching Legal Page (Studio > Legal Pages).
+const INFO_LINK_DEFAULT_HREFS = {
+  stockists: "/stockists",
+  shippingAndReturns: "/shipping-and-returns",
+  termsAndConditions: "/terms-and-conditions",
+  privacyPolicy: "/privacy-policy",
+} as const;
+
 const INFO_LINK_LABELS = {
   stockists: "Stockists",
   shippingAndReturns: "Shipping and Returns",
@@ -79,10 +89,10 @@ export async function Footer({ sticky = true }: { sticky?: boolean } = {}) {
               const link = infoLinks?.[key];
               return (
                 <li key={key}>
-                  {link ? (
+                  {link?.url ? (
                     <SanityLink link={link}>{link.label ?? INFO_LINK_LABELS[key]}</SanityLink>
                   ) : (
-                    <Placeholder>{INFO_LINK_LABELS[key]}</Placeholder>
+                    <Link href={INFO_LINK_DEFAULT_HREFS[key]}>{INFO_LINK_LABELS[key]}</Link>
                   )}
                 </li>
               );

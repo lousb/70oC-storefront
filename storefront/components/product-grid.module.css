@@ -81,6 +81,17 @@
   flex-direction: column;
 }
 
+/* The Product Category dropdown sits at the bar's right edge - open it
+   leftwards so it stays on screen. */
+.barGroupEnd {
+  justify-content: flex-end;
+}
+
+.dropdownEnd {
+  left: auto;
+  right: 0;
+}
+
 .dropdownItem {
   background: none;
   border: none;

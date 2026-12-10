@@ -17,14 +17,30 @@ const ROW_STAGGER_MS = 60; // delay between each row's reveal starting
 export function ProductGrid({
   products,
   anchors: ANCHORS,
+  productCategories = [],
+  initialProductCategory = null,
+  initialAnchor = null,
 }: {
   products: ListedProduct[];
   /** Anchor display names, in Home order (see lib/anchors.ts). */
   anchors: string[];
+  /** Product Category names, in Studio order. */
+  productCategories?: string[];
+  /** Preselected filters from the URL (?category= / ?anchor=). */
+  initialProductCategory?: string | null;
+  initialAnchor?: string | null;
 }) {
   const [view, setView] = useState<View>(2);
-  const [anchor, setAnchor] = useState<string | null>(null);
+  const [anchor, setAnchor] = useState<string | null>(
+    initialAnchor && ANCHORS.includes(initialAnchor) ? initialAnchor : null,
+  );
   const [anchorOpen, setAnchorOpen] = useState(false);
+  const [productCategory, setProductCategory] = useState<string | null>(
+    initialProductCategory && productCategories.includes(initialProductCategory)
+      ? initialProductCategory
+      : null,
+  );
+  const [categoryOpen, setCategoryOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -35,9 +51,12 @@ export function ProductGrid({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const filtered = anchor
-    ? products.filter((p) => p.category === anchor)
-    : products;
+  // The two filters combine: e.g. Pressure + Hair Masks.
+  const filtered = products.filter(
+    (p) =>
+      (!anchor || p.anchor === anchor) &&
+      (!productCategory || p.productCategory === productCategory),
+  );
 
   // Mobile is always a single column (see the max-width: 768px override in
   // product-grid.module.css), regardless of which view is selected - so the
@@ -52,7 +71,10 @@ export function ProductGrid({
           <button
             type="button"
             className={s.barTrigger}
-            onClick={() => setAnchorOpen((v) => !v)}
+            onClick={() => {
+              setAnchorOpen((v) => !v);
+              setCategoryOpen(false);
+            }}
             aria-expanded={anchorOpen}
           >
             <span className={s.underlined}>{anchor ?? "All Anchors"}</span> +
@@ -105,18 +127,53 @@ export function ProductGrid({
           ))}
         </div>
 
-        <button
-          type="button"
-          className={`${s.barTrigger} ${s.plusTrigger}`}
-          onClick={() => setAnchor(null)}
-        >
-          <span className={s.underlined}>All Products</span>
-          <span aria-hidden="true">+</span>
-        </button>
+        <div className={`${s.barGroup} ${s.barGroupEnd}`}>
+          <button
+            type="button"
+            className={`${s.barTrigger} ${s.plusTrigger}`}
+            onClick={() => {
+              setCategoryOpen((v) => !v);
+              setAnchorOpen(false);
+            }}
+            aria-expanded={categoryOpen}
+          >
+            <span className={s.underlined}>{productCategory ?? "All Products"}</span>
+            <span aria-hidden="true">+</span>
+          </button>
+          {categoryOpen && (
+            <div className={`${s.dropdown} ${s.dropdownEnd}`}>
+              <button
+                type="button"
+                className={s.dropdownItem}
+                data-active={productCategory === null}
+                onClick={() => {
+                  setProductCategory(null);
+                  setCategoryOpen(false);
+                }}
+              >
+                All Products
+              </button>
+              {productCategories.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={s.dropdownItem}
+                  data-active={productCategory === c}
+                  onClick={() => {
+                    setProductCategory(c);
+                    setCategoryOpen(false);
+                  }}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
-        <p className={s.empty}>No products in this anchor yet.</p>
+        <p className={s.empty}>No products match these filters yet.</p>
       ) : (
         // key={view} remounts the whole grid on a view switch, which is what
         // replays each item's reveal animation below (CSS animations only

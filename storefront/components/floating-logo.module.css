@@ -27,6 +27,21 @@
   mix-blend-mode: difference;
 }
 
+/* Home page: plain white, same as the header (header-content.module.css). */
+:global(body:has([data-home-page]):not(:has([aria-modal="true"]))) .layer {
+  mix-blend-mode: normal;
+}
+
+/* Product page, mobile only: no logo (too much type on the page). It
+   comes back while the Menu or Cart takeover is open. The splash's
+   decorative copy (data-decorative) is unaffected. */
+@media (max-width: 768px) {
+  :global(body:has([data-mobile-cart-bar]):not(:has([aria-modal="true"])))
+    .layer:not([data-decorative]) {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
   .layer {
     /* Above the mobile Menu/Cart takeover panels (z-index: 800, see

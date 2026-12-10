@@ -287,3 +287,53 @@ h5,
 h6 {
   font-size: inherit;
 }
+
+
+/* ---- FadeImage (components/fade-image.tsx) ----
+   Blurred LQIP underneath, real image fades in over it once loaded. */
+.fade-image {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.fade-image[data-loaded="true"] {
+  opacity: 1;
+}
+
+.fade-image__frame {
+  position: relative;
+  display: block;
+}
+
+/* Clips the blur's soft edge (and the slight scale that hides it) to the
+   image's own frame. */
+.fade-image__lqip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fade-image__lqip > span {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(20px);
+  transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-image {
+    transition: none;
+  }
+}
+
+
+/* Mobile cart open over a product page: the cart's own Checkout bar takes
+   the bottom edge, so the page's Add to Cart bar steps aside. */
+@media (max-width: 767px) {
+  body:has([data-cart-drawer][data-state="open"]) [data-mobile-cart-bar] {
+    visibility: hidden;
+  }
+}

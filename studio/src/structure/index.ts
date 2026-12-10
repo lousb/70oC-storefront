@@ -3,6 +3,8 @@ import {
   CommentIcon,
   DocumentTextIcon,
   EditIcon,
+  ImageIcon,
+  TagIcon,
 } from "@sanity/icons";
 
 import type { StructureResolver } from "sanity/structure";
@@ -32,7 +34,11 @@ export const structure: StructureResolver = (S, _) =>
     .title("Storefront Content")
     .items([
       singletonListItem(S, SINGLETONS.home),
-      S.documentTypeListItem("page").title("Pages").icon(DocumentTextIcon),
+      S.documentTypeListItem("anchorIcon").title("Anchors").icon(ImageIcon),
+      // Pages (page-builder) hidden: the Privacy Policy etc. now live in
+      // Legal Pages. Documents are untouched, so nothing breaks.
+      // S.documentTypeListItem("page").title("Pages").icon(DocumentTextIcon),
+      S.documentTypeListItem("legalPage").title("Legal Pages").icon(DocumentTextIcon),
       S.divider(),
       S.documentTypeListItem("post").title("Stories").icon(EditIcon),
       S.divider(),
@@ -45,6 +51,18 @@ export const structure: StructureResolver = (S, _) =>
             .title("Products")
             .apiVersion("2024-10-01")
             .filter('_type == "product" && store.isDeleted != true'),
+        ),
+      S.listItem()
+        .title("Product Categories")
+        .icon(TagIcon)
+        .schemaType("productCategory")
+        .child(
+          S.documentTypeList("productCategory")
+            .title("Product Categories")
+            .defaultOrdering([
+              { field: "order", direction: "asc" },
+              { field: "title", direction: "asc" },
+            ]),
         ),
       S.documentTypeListItem("review").title("Reviews").icon(CommentIcon),
       S.divider(),

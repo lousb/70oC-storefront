@@ -53,16 +53,16 @@ export const home = defineType({
               return `Duplicate section(s): ${[...duplicates].join(", ")}. Each of the 6 sections should appear exactly once.`;
             }
 
-            // Each icon can only be used by one anchor (blank = its default).
-            const icons = sections.map(
-              (section: any) => section?.icon || section?.sectionName,
-            );
-            const dupIcons = icons.filter((icon, i) => icons.indexOf(icon) !== i);
-            if (dupIcons.length > 0) {
-              const names = [...new Set(dupIcons)].map(
-                (v: string) => v.charAt(0) + v.slice(1).toLowerCase(),
-              );
-              return `Icon used twice: ${names.join(", ")}. Each anchor needs its own icon.`;
+            // Each Anchor Icon can only be used by one anchor.
+            const refs = sections
+              .map((section: any) => section?.anchorIcon?._ref)
+              .filter(Boolean);
+            const dupRefs = refs.filter((ref: string, i: number) => refs.indexOf(ref) !== i);
+            if (dupRefs.length > 0) {
+              const anchors = sections
+                .filter((section: any) => dupRefs.includes(section?.anchorIcon?._ref))
+                .map((section: any) => section?.anchorName || section?.sectionName);
+              return `Same icon used on: ${anchors.join(", ")}. Each anchor needs its own icon.`;
             }
 
             return true;

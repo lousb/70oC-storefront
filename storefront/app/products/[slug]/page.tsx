@@ -21,6 +21,7 @@ import { AccordionEntry } from "./accordion";
 import { ProductSection } from "./product-section";
 import { ProductDetailsPanel } from "./product-details-panel";
 import { getAnchors, anchorLabel, anchorIcon } from "../../../lib/anchors";
+import { splitProductName } from "../../../lib/product-name";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -51,7 +52,7 @@ export async function generateMetadata(
   const ogImage = resolveOpenGraphImage(product?.store?.previewImageUrl);
 
   return {
-    title: product?.store?.title,
+    title: product?.productName?.trim() || product?.store?.title,
     description: product?.store?.descriptionHtml,
     openGraph: {
       images: ogImage ? [ogImage, ...previousImages] : previousImages,
@@ -110,9 +111,11 @@ export default async function Page(props: Props) {
     : null;
   const anchors = await getAnchors();
   const category = anchorLabel(anchors, cleanCategory);
-  // Same icon set/convention as components/anchor-carousel-section.tsx's
-  // intro-view icon (public/icons/02Icons/<slug>.png).
-  const categoryIconSlug = anchorIcon(anchors, cleanCategory) ?? undefined;
+  // Small icon in the row under Add To Cart: this product's anchor icon.
+  const categoryIcon = anchorIcon(anchors, cleanCategory);
+  // Large rotating icon in the centre of the page: the product's own Studio
+  // "Hover Icon". Empty means no icon there at all.
+  const floatingIconSrc = productPage?.hoverIconUrl ?? null;
 
   // Related Products (Sanity, max 3) -> icon row under Add To Cart. The
   // query already drops refs with no slug/category; stegaClean because
@@ -122,7 +125,7 @@ export default async function Page(props: Props) {
       const slug = related?.slug ? stegaClean(related.slug) : null;
       const category = related?.category ? stegaClean(related.category) : null;
       return slug && category
-        ? [{ slug, title: related.title, iconSlug: anchorIcon(anchors, category)! }]
+        ? [{ slug, title: related.title, icon: anchorIcon(anchors, category)! }]
         : [];
     },
   );
@@ -130,10 +133,20 @@ export default async function Page(props: Props) {
   // "Pressure 001"-style index next to the category label (see
   // product-details-panel.tsx's .categoryLabel): this product's position
   // within its own category (oldest first), computed in PRODUCT_QUERY.
-  const categoryIndex =
+  const autoIndex =
     cleanCategory && productPage?.categoryPosition
       ? String(productPage.categoryPosition).padStart(3, "0")
       : null;
+
+  // Studio "Product Name" (free text) replaces the auto "Pressure 001" +
+  // Shopify title when set: the part before " - " takes the small label
+  // line, the rest the title (lib/product-name.ts).
+  const customName = productPage?.productName?.trim()
+    ? splitProductName(stegaClean(productPage.productName))
+    : null;
+  const nameLabel = customName ? customName.label : category;
+  const nameIndex = customName ? null : autoIndex;
+  const nameTitle = customName ? customName.title : product.title;
 
   // Reviews: site-wide list (same on every product page). Each row's
   // Anchor + Number are the reviewed product's own category/icon/"001".
@@ -144,11 +157,19 @@ export default async function Page(props: Props) {
   const reviewList = (allReviews ?? []).flatMap((r) => {
     if (!r.name || typeof r.rating !== "number" || !r.body) return [];
     const key = r.category ? stegaClean(r.category) : null;
+    const label = anchorLabel(anchors, key);
+    const named = r.productName?.trim() ? splitProductName(r.productName) : null;
+    // With a custom Product Name, "Number" is whatever follows the anchor
+    // in its label line ("Pressure 001" -> "001").
+    const namedNumber =
+      named?.label && label && named.label.startsWith(label)
+        ? named.label.slice(label.length).trim() || null
+        : named?.label ?? null;
     return [
       {
         id: r._id,
         name: r.name,
-        product: [r.productTitle, r.variantTitle]
+        product: [named?.title ?? r.productTitle, r.variantTitle]
           .filter((t) => t && t !== "Default Title")
           .join(", "),
         rating: r.rating,
@@ -158,11 +179,13 @@ export default async function Page(props: Props) {
         hairType: r.hairType ?? null,
         heatType: r.heatType ?? null,
         anchor: {
-          label: anchorLabel(anchors, key),
-          iconSlug: anchorIcon(anchors, key),
-          number: key && r.categoryPosition
-            ? String(r.categoryPosition).padStart(3, "0")
-            : null,
+          label,
+          icon: anchorIcon(anchors, key),
+          number: named
+            ? namedNumber
+            : key && r.categoryPosition
+              ? String(r.categoryPosition).padStart(3, "0")
+              : null,
         },
       },
     ];
@@ -291,9 +314,9 @@ export default async function Page(props: Props) {
             }
             details={
               <ProductDetailsPanel
-                category={category}
-                categoryIndex={categoryIndex}
-                title={product.title}
+                category={nameLabel}
+                categoryIndex={nameIndex}
+                title={nameTitle}
                 priceAmount={product.priceRange.minVariantPrice.amount}
                 priceCurrencyCode={product.priceRange.minVariantPrice.currencyCode}
                 descriptionNode={
@@ -322,13 +345,13 @@ export default async function Page(props: Props) {
                   )
                 }
                 accordionItems={accordionItems}
-                categoryIconSlug={categoryIconSlug}
+                categoryIcon={categoryIcon}
                 relatedProducts={relatedProducts}
                 product={product}
                 reviews={reviews}
               />
             }
-            categoryIconSlug={categoryIconSlug}
+            floatingIconSrc={floatingIconSrc}
           />
         </div>
       </ProductProvider>

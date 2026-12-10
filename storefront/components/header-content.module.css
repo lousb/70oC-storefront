@@ -31,6 +31,14 @@
   color: #ffffff;
 }
 
+/* Home page: plain white instead of the difference effect - the home
+   imagery is art-directed for white text over it. Any open takeover
+   (mobile Menu/Cart, cart drawer - all aria-modal) puts the difference
+   effect back so the text stays readable on their white backgrounds. */
+:global(body:has([data-home-page]):not(:has([aria-modal="true"]))) .layer {
+  mix-blend-mode: normal;
+}
+
 @media (max-width: 768px) {
   .layer {
     /* Above the mobile Menu/Cart takeover panels (z-index: 800) so the
@@ -135,7 +143,8 @@
 .mobileTriggerLeft,
 .mobileTriggerRight {
   position: fixed;
-  top: 20px;
+  /* Line top at 16px, per the mobile header and cart references. */
+  top: 16px;
   background: none;
   border: none;
   padding: 0;

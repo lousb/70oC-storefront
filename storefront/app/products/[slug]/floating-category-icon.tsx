@@ -26,8 +26,8 @@ gsap.registerPlugin(ScrollTrigger);
 // pinned for.
 const TURNS_PER_PAGE = 0.35;
 
-export const FloatingCategoryIcon = forwardRef<HTMLDivElement, { slug: string }>(
-  function FloatingCategoryIcon({ slug }, ref) {
+export const FloatingCategoryIcon = forwardRef<HTMLDivElement, { src: string }>(
+  function FloatingCategoryIcon({ src }, ref) {
     const iconRef = useRef<HTMLImageElement>(null);
 
     useEffect(() => {
@@ -59,7 +59,7 @@ export const FloatingCategoryIcon = forwardRef<HTMLDivElement, { slug: string }>
         <div className={s.floatingIconBox}>
           <img
             ref={iconRef}
-            src={`/icons/02Icons/${slug}.png`}
+            src={src}
             alt=""
             className={s.floatingIcon}
           />

@@ -142,23 +142,45 @@ export type Inventory = {
   policy?: string;
 };
 
-export type HomeSection = {
-  _type: "homeSection";
-  image1: Picture;
-  anchorName?: string;
-  icon?: "PRESSURE" | "FLOW" | "MOMENTUM" | "REPETITION" | "BALANCE" | "BLOOM";
-  sectionName?: string;
-  sectionIntro?: string;
-  image3: Picture;
-  sectionDescription?: string;
-  link?: Link;
-};
-
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type AnchorIconReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "anchorIcon";
+};
+
+export type HomeSection = {
+  _type: "homeSection";
+  image1: Picture;
+  image1Mobile?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  anchorName?: string;
+  anchorIcon?: AnchorIconReference;
+  icon?: "PRESSURE" | "FLOW" | "MOMENTUM" | "REPETITION" | "BALANCE" | "BLOOM";
+  sectionName?: string;
+  sectionIntro?: string;
+  image3: Picture;
+  image3Mobile?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  sectionDescription?: string;
+  link?: Link;
 };
 
 export type PageSeo = {
@@ -182,6 +204,20 @@ export type PageReference = {
   [internalGroqTypeReferenceTo]?: "page";
 };
 
+export type LegalPageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "legalPage";
+};
+
+export type ProductCategoryReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "productCategory";
+};
+
 export type CollectionReference = {
   _ref: string;
   _type: "reference";
@@ -192,9 +228,17 @@ export type CollectionReference = {
 export type Link = {
   _type: "link";
   linkType:
-    "none" | "href" | "home" | "plp" | "page" | "product" | "collection";
+    | "none"
+    | "href"
+    | "home"
+    | "plp"
+    | "productCategory"
+    | "page"
+    | "product"
+    | "collection";
   href?: string;
-  page?: PageReference;
+  page?: PageReference | LegalPageReference;
+  productCategory?: ProductCategoryReference;
   product?: ProductReference;
   collection?: CollectionReference;
   label?: string;
@@ -461,6 +505,42 @@ export type Slug = {
   source?: string;
 };
 
+export type LegalPage = {
+  _id: string;
+  _type: "legalPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  lastUpdated?: string;
+  intro?: string;
+  sections?: Array<{
+    heading: string;
+    body?: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "normal" | "serif" | "h4";
+      listItem?: "bullet";
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }>;
+    _type: "legalSection";
+    _key: string;
+  }>;
+  pageSeo?: PageSeo;
+};
+
 export type Collection = {
   _id: string;
   _type: "collection";
@@ -517,6 +597,22 @@ export type Home = {
   pageSeo?: PageSeo;
 };
 
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x: number;
+  y: number;
+  height: number;
+  width: number;
+};
+
 export type Settings = {
   _id: string;
   _type: "settings";
@@ -550,22 +646,6 @@ export type Page = {
   pageSeo?: PageSeo;
 };
 
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x: number;
-  y: number;
-  height: number;
-  width: number;
-};
-
 export type Product = {
   _id: string;
   _type: "product";
@@ -574,8 +654,25 @@ export type Product = {
   _rev: string;
   titleProxy?: ProxyString;
   slugProxy?: ProxyString;
+  productName?: string;
   category?:
     "PRESSURE" | "FLOW" | "MOMENTUM" | "REPETITION" | "BALANCE" | "BLOOM";
+  productCategory?: ProductCategoryReference;
+  hoverImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  anchorIcon?: AnchorIconReference;
+  hoverIcon?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
   relatedProducts?: Array<
     {
       _key: string;
@@ -611,6 +708,32 @@ export type MuxVideoAssetReference = {
 export type MuxVideo = {
   _type: "mux.video";
   asset?: MuxVideoAssetReference;
+};
+
+export type AnchorIcon = {
+  _id: string;
+  _type: "anchorIcon";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name: string;
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+};
+
+export type ProductCategory = {
+  _id: string;
+  _type: "productCategory";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  order?: number;
 };
 
 export type Color = {
@@ -848,10 +971,13 @@ export type AllSanitySchemaTypes =
   | PlaceholderString
   | Option
   | Inventory
-  | HomeSection
   | SanityImageAssetReference
+  | AnchorIconReference
+  | HomeSection
   | PageSeo
   | PageReference
+  | LegalPageReference
+  | ProductCategoryReference
   | CollectionReference
   | Link
   | Header
@@ -876,17 +1002,20 @@ export type AllSanitySchemaTypes =
   | ProductInfoBlock
   | Post
   | Slug
+  | LegalPage
   | Collection
   | Archive
   | Shop
   | Home
-  | Settings
-  | Page
   | SanityImageCrop
   | SanityImageHotspot
+  | Settings
+  | Page
   | Product
   | MuxVideoAssetReference
   | MuxVideo
+  | AnchorIcon
+  | ProductCategory
   | Color
   | MuxVideoAsset
   | MuxAssetData
@@ -908,109 +1037,497 @@ export type AllSanitySchemaTypes =
 
 // Source: data/sanity/queries.ts
 // Variable: SETTINGS_QUERY
-// Query: *[_type == "settings"][0]{    _type,    _id,    _updatedAt,    _createdAt,    "title": coalesce(title, "Untitled Store"),    metadataBase,    defaultProductInformation,    header{      _type,      headerDescription,      announcementBar{        _type,        content,        "link": links[0]{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'page' => page->name,      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab}      },      "links": links[]{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'page' => page->name,      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab}    },    footer{      _type,      "shopLinks": shopLinks[]{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'page' => page->name,      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},      infoLinks{        "stockists": stockists{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'page' => page->name,      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},        "shippingAndReturns": shippingAndReturns{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'page' => page->name,      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},        "termsAndConditions": termsAndConditions{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'page' => page->name,      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},        "privacyPolicy": privacyPolicy{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'page' => page->name,      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},      },      "connectLinks": connectLinks[]{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'page' => page->name,      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},    },  }
-export type SETTINGS_QUERY_RESULT = {
-  _type: "settings";
-  _id: string;
-  _updatedAt: string;
-  _createdAt: string;
-  title: string;
-  metadataBase: string;
-  defaultProductInformation: Array<
-    {
-      _key: string;
-    } & ProductInformation
-  > | null;
-  header: {
-    _type: "header";
-    headerDescription: string | null;
-    announcementBar: {
-      _type: "announcementBar";
-      content: string | null;
-      link: {
-        _type: "link";
-        _key: string;
-        linkType:
-          "collection" | "home" | "href" | "none" | "page" | "plp" | "product";
-        url: string | "/" | "/products" | null;
-        label: string | "All Products" | "Home" | "Link" | null;
-        openInNewTab: boolean;
-      } | null;
-    } | null;
-    links: Array<{
-      _type: "link";
-      _key: string;
-      linkType:
-        "collection" | "home" | "href" | "none" | "page" | "plp" | "product";
-      url: string | "/" | "/products" | null;
-      label: string | "All Products" | "Home" | "Link" | null;
-      openInNewTab: boolean;
-    }> | null;
-  };
-  footer: {
-    _type: "footer";
-    shopLinks: Array<{
-      _type: "link";
-      _key: string;
-      linkType:
-        "collection" | "home" | "href" | "none" | "page" | "plp" | "product";
-      url: string | "/" | "/products" | null;
-      label: string | "All Products" | "Home" | "Link" | null;
-      openInNewTab: boolean;
-    }> | null;
-    infoLinks: {
-      stockists: {
-        _type: "link";
-        _key: null;
-        linkType:
-          "collection" | "home" | "href" | "none" | "page" | "plp" | "product";
-        url: string | "/" | "/products" | null;
-        label: string | "All Products" | "Home" | "Link" | null;
-        openInNewTab: boolean;
-      } | null;
-      shippingAndReturns: {
-        _type: "link";
-        _key: null;
-        linkType:
-          "collection" | "home" | "href" | "none" | "page" | "plp" | "product";
-        url: string | "/" | "/products" | null;
-        label: string | "All Products" | "Home" | "Link" | null;
-        openInNewTab: boolean;
-      } | null;
-      termsAndConditions: {
-        _type: "link";
-        _key: null;
-        linkType:
-          "collection" | "home" | "href" | "none" | "page" | "plp" | "product";
-        url: string | "/" | "/products" | null;
-        label: string | "All Products" | "Home" | "Link" | null;
-        openInNewTab: boolean;
-      } | null;
-      privacyPolicy: {
-        _type: "link";
-        _key: null;
-        linkType:
-          "collection" | "home" | "href" | "none" | "page" | "plp" | "product";
-        url: string | "/" | "/products" | null;
-        label: string | "All Products" | "Home" | "Link" | null;
-        openInNewTab: boolean;
-      } | null;
-    } | null;
-    connectLinks: Array<{
-      _type: "link";
-      _key: string;
-      linkType:
-        "collection" | "home" | "href" | "none" | "page" | "plp" | "product";
-      url: string | "/" | "/products" | null;
-      label: string | "All Products" | "Home" | "Link" | null;
-      openInNewTab: boolean;
-    }> | null;
-  };
-} | null;
+// Query: coalesce(*[_id == "settings"][0], *[_type == "settings"] | order(_updatedAt desc)[0]){    _type,    _id,    _updatedAt,    _createdAt,    "title": coalesce(title, "Untitled Store"),    metadataBase,    defaultProductInformation,    header{      _type,      headerDescription,      announcementBar{        _type,        content,        "link": links[0]{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'productCategory' => '/products?category=' + productCategory->title,    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'productCategory' => productCategory->title,      linkType == 'page' => coalesce(page->name, page->title),      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab}      },      "links": links[]{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'productCategory' => '/products?category=' + productCategory->title,    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'productCategory' => productCategory->title,      linkType == 'page' => coalesce(page->name, page->title),      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab}    },    footer{      _type,      "shopLinks": shopLinks[]{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'productCategory' => '/products?category=' + productCategory->title,    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'productCategory' => productCategory->title,      linkType == 'page' => coalesce(page->name, page->title),      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},      infoLinks{        "stockists": stockists{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'productCategory' => '/products?category=' + productCategory->title,    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'productCategory' => productCategory->title,      linkType == 'page' => coalesce(page->name, page->title),      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},        "shippingAndReturns": shippingAndReturns{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'productCategory' => '/products?category=' + productCategory->title,    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'productCategory' => productCategory->title,      linkType == 'page' => coalesce(page->name, page->title),      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},        "termsAndConditions": termsAndConditions{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'productCategory' => '/products?category=' + productCategory->title,    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'productCategory' => productCategory->title,      linkType == 'page' => coalesce(page->name, page->title),      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},        "privacyPolicy": privacyPolicy{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'productCategory' => '/products?category=' + productCategory->title,    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'productCategory' => productCategory->title,      linkType == 'page' => coalesce(page->name, page->title),      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},      },      "connectLinks": connectLinks[]{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'productCategory' => '/products?category=' + productCategory->title,    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'productCategory' => productCategory->title,      linkType == 'page' => coalesce(page->name, page->title),      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab},    },  }
+export type SETTINGS_QUERY_RESULT =
+  | {
+      _type: "settings";
+      _id: string;
+      _updatedAt: string;
+      _createdAt: string;
+      title: string;
+      metadataBase: string;
+      defaultProductInformation: Array<
+        {
+          _key: string;
+        } & ProductInformation
+      > | null;
+      header: {
+        _type: "header";
+        headerDescription: string | null;
+        announcementBar: {
+          _type: "announcementBar";
+          content: string | null;
+          link: {
+            _type: "link";
+            _key: string;
+            linkType:
+              | "collection"
+              | "home"
+              | "href"
+              | "none"
+              | "page"
+              | "plp"
+              | "product"
+              | "productCategory";
+            url: string | "/" | "/products" | null;
+            label: string | "All Products" | "Home" | "Link" | null;
+            openInNewTab: boolean;
+          } | null;
+        } | null;
+        links: Array<{
+          _type: "link";
+          _key: string;
+          linkType:
+            | "collection"
+            | "home"
+            | "href"
+            | "none"
+            | "page"
+            | "plp"
+            | "product"
+            | "productCategory";
+          url: string | "/" | "/products" | null;
+          label: string | "All Products" | "Home" | "Link" | null;
+          openInNewTab: boolean;
+        }> | null;
+      };
+      footer: {
+        _type: "footer";
+        shopLinks: Array<{
+          _type: "link";
+          _key: string;
+          linkType:
+            | "collection"
+            | "home"
+            | "href"
+            | "none"
+            | "page"
+            | "plp"
+            | "product"
+            | "productCategory";
+          url: string | "/" | "/products" | null;
+          label: string | "All Products" | "Home" | "Link" | null;
+          openInNewTab: boolean;
+        }> | null;
+        infoLinks: {
+          stockists: {
+            _type: "link";
+            _key: null;
+            linkType:
+              | "collection"
+              | "home"
+              | "href"
+              | "none"
+              | "page"
+              | "plp"
+              | "product"
+              | "productCategory";
+            url: string | "/" | "/products" | null;
+            label: string | "All Products" | "Home" | "Link" | null;
+            openInNewTab: boolean;
+          } | null;
+          shippingAndReturns: {
+            _type: "link";
+            _key: null;
+            linkType:
+              | "collection"
+              | "home"
+              | "href"
+              | "none"
+              | "page"
+              | "plp"
+              | "product"
+              | "productCategory";
+            url: string | "/" | "/products" | null;
+            label: string | "All Products" | "Home" | "Link" | null;
+            openInNewTab: boolean;
+          } | null;
+          termsAndConditions: {
+            _type: "link";
+            _key: null;
+            linkType:
+              | "collection"
+              | "home"
+              | "href"
+              | "none"
+              | "page"
+              | "plp"
+              | "product"
+              | "productCategory";
+            url: string | "/" | "/products" | null;
+            label: string | "All Products" | "Home" | "Link" | null;
+            openInNewTab: boolean;
+          } | null;
+          privacyPolicy: {
+            _type: "link";
+            _key: null;
+            linkType:
+              | "collection"
+              | "home"
+              | "href"
+              | "none"
+              | "page"
+              | "plp"
+              | "product"
+              | "productCategory";
+            url: string | "/" | "/products" | null;
+            label: string | "All Products" | "Home" | "Link" | null;
+            openInNewTab: boolean;
+          } | null;
+        } | null;
+        connectLinks: Array<{
+          _type: "link";
+          _key: string;
+          linkType:
+            | "collection"
+            | "home"
+            | "href"
+            | "none"
+            | "page"
+            | "plp"
+            | "product"
+            | "productCategory";
+          url: string | "/" | "/products" | null;
+          label: string | "All Products" | "Home" | "Link" | null;
+          openInNewTab: boolean;
+        }> | null;
+      };
+    }
+  | {
+      _type: "anchorIcon";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "archive";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: string | "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "collection";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "home";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "legalPage";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: string;
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "mux.videoAsset";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "page";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "post";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: string;
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "product";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "productCategory";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: string;
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "productInfoBlock";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: string;
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "productVariant";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "review";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "sanity.fileAsset";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: string | "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "sanity.imageAsset";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: string | "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | {
+      _type: "settings";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: string;
+      metadataBase: string;
+      defaultProductInformation: Array<
+        {
+          _key: string;
+        } & ProductInformation
+      > | null;
+      header: {
+        _type: "header";
+        headerDescription: string | null;
+        announcementBar: {
+          _type: "announcementBar";
+          content: string | null;
+          link: {
+            _type: "link";
+            _key: string;
+            linkType:
+              | "collection"
+              | "home"
+              | "href"
+              | "none"
+              | "page"
+              | "plp"
+              | "product"
+              | "productCategory";
+            url: string | "/" | "/products" | null;
+            label: string | "All Products" | "Home" | "Link" | null;
+            openInNewTab: boolean;
+          } | null;
+        } | null;
+        links: Array<{
+          _type: "link";
+          _key: string;
+          linkType:
+            | "collection"
+            | "home"
+            | "href"
+            | "none"
+            | "page"
+            | "plp"
+            | "product"
+            | "productCategory";
+          url: string | "/" | "/products" | null;
+          label: string | "All Products" | "Home" | "Link" | null;
+          openInNewTab: boolean;
+        }> | null;
+      };
+      footer: {
+        _type: "footer";
+        shopLinks: Array<{
+          _type: "link";
+          _key: string;
+          linkType:
+            | "collection"
+            | "home"
+            | "href"
+            | "none"
+            | "page"
+            | "plp"
+            | "product"
+            | "productCategory";
+          url: string | "/" | "/products" | null;
+          label: string | "All Products" | "Home" | "Link" | null;
+          openInNewTab: boolean;
+        }> | null;
+        infoLinks: {
+          stockists: {
+            _type: "link";
+            _key: null;
+            linkType:
+              | "collection"
+              | "home"
+              | "href"
+              | "none"
+              | "page"
+              | "plp"
+              | "product"
+              | "productCategory";
+            url: string | "/" | "/products" | null;
+            label: string | "All Products" | "Home" | "Link" | null;
+            openInNewTab: boolean;
+          } | null;
+          shippingAndReturns: {
+            _type: "link";
+            _key: null;
+            linkType:
+              | "collection"
+              | "home"
+              | "href"
+              | "none"
+              | "page"
+              | "plp"
+              | "product"
+              | "productCategory";
+            url: string | "/" | "/products" | null;
+            label: string | "All Products" | "Home" | "Link" | null;
+            openInNewTab: boolean;
+          } | null;
+          termsAndConditions: {
+            _type: "link";
+            _key: null;
+            linkType:
+              | "collection"
+              | "home"
+              | "href"
+              | "none"
+              | "page"
+              | "plp"
+              | "product"
+              | "productCategory";
+            url: string | "/" | "/products" | null;
+            label: string | "All Products" | "Home" | "Link" | null;
+            openInNewTab: boolean;
+          } | null;
+          privacyPolicy: {
+            _type: "link";
+            _key: null;
+            linkType:
+              | "collection"
+              | "home"
+              | "href"
+              | "none"
+              | "page"
+              | "plp"
+              | "product"
+              | "productCategory";
+            url: string | "/" | "/products" | null;
+            label: string | "All Products" | "Home" | "Link" | null;
+            openInNewTab: boolean;
+          } | null;
+        } | null;
+        connectLinks: Array<{
+          _type: "link";
+          _key: string;
+          linkType:
+            | "collection"
+            | "home"
+            | "href"
+            | "none"
+            | "page"
+            | "plp"
+            | "product"
+            | "productCategory";
+          url: string | "/" | "/products" | null;
+          label: string | "All Products" | "Home" | "Link" | null;
+          openInNewTab: boolean;
+        }> | null;
+      };
+    }
+  | {
+      _type: "shop";
+      _id: "settings";
+      _updatedAt: string;
+      _createdAt: string;
+      title: "Untitled Store";
+      metadataBase: null;
+      defaultProductInformation: null;
+      header: null;
+      footer: null;
+    }
+  | null;
 
 // Source: data/sanity/queries.ts
 // Variable: HOME_QUERY
-// Query: *[_type == 'home' ][0]{    _type,    _id,    _updatedAt,    _createdAt,    "status": select(_id in path("drafts.**") => "draft", "published"),    "name": "Home",    "slug": "/",    "sections": sections[]{  sectionName,  anchorName,  icon,  "image1": image1{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip},  "image3": image3{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip},  sectionIntro,  sectionDescription,  "link": link{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'page' => page->name,      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab}},    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
+// Query: *[_type == 'home' ][0]{    _type,    _id,    _updatedAt,    _createdAt,    "status": select(_id in path("drafts.**") => "draft", "published"),    "name": "Home",    "slug": "/",    "sections": sections[]{  sectionName,  anchorName,  icon,  "iconUrl": anchorIcon->image.asset->url,  "image1": image1{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip},  "image3": image3{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip},  "image1Mobile": image1Mobile{asset, crop, hotspot, "lqip": asset->metadata.lqip},  "image3Mobile": image3Mobile{asset, crop, hotspot, "lqip": asset->metadata.lqip},  sectionIntro,  sectionDescription,  "link": link{  _type,  _key,  linkType,  "url": select(    linkType == 'href' => href,    linkType == 'home' => '/',    linkType == 'plp' => '/products',    linkType == 'productCategory' => '/products?category=' + productCategory->title,    linkType == 'page' => '/' + page->slug.current,    linkType == 'product' => '/products/' + product->store.slug.current,    linkType == 'collection' => '/collections/' + collection->store.slug.current,  ),  "label": select(      label.length > 0 => label,      linkType == 'home' => 'Home',      linkType == 'plp' => 'All Products',      linkType == 'productCategory' => productCategory->title,      linkType == 'page' => coalesce(page->name, page->title),      linkType == 'product' => product->store.title,      linkType == 'collection' => collection->store.title,      "Link"    ),  openInNewTab}},    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
 export type HOME_QUERY_RESULT = {
   _type: "home";
   _id: string;
@@ -1030,6 +1547,7 @@ export type HOME_QUERY_RESULT = {
       | "PRESSURE"
       | "REPETITION"
       | null;
+    iconUrl: string | null;
     image1: {
       asset: SanityImageAssetReference | null;
       crop: SanityImageCrop | null;
@@ -1044,13 +1562,32 @@ export type HOME_QUERY_RESULT = {
       alt: string | null;
       lqip: string | null;
     };
+    image1Mobile: {
+      asset: SanityImageAssetReference | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      lqip: string | null;
+    } | null;
+    image3Mobile: {
+      asset: SanityImageAssetReference | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      lqip: string | null;
+    } | null;
     sectionIntro: string | null;
     sectionDescription: string | null;
     link: {
       _type: "link";
       _key: null;
       linkType:
-        "collection" | "home" | "href" | "none" | "page" | "plp" | "product";
+        | "collection"
+        | "home"
+        | "href"
+        | "none"
+        | "page"
+        | "plp"
+        | "product"
+        | "productCategory";
       url: string | "/" | "/products" | null;
       label: string | "All Products" | "Home" | "Link" | null;
       openInNewTab: boolean;
@@ -1073,7 +1610,7 @@ export type HOME_QUERY_RESULT = {
 
 // Source: data/sanity/queries.ts
 // Variable: ANCHOR_NAMES_QUERY
-// Query: *[_type == 'home'][0].sections[]{sectionName, anchorName, icon}
+// Query: *[_type == 'home'][0].sections[]{sectionName, anchorName, icon, "iconUrl": anchorIcon->image.asset->url}
 export type ANCHOR_NAMES_QUERY_RESULT = Array<{
   sectionName: string | null;
   anchorName: string | null;
@@ -1085,11 +1622,12 @@ export type ANCHOR_NAMES_QUERY_RESULT = Array<{
     | "PRESSURE"
     | "REPETITION"
     | null;
+  iconUrl: string | null;
 }> | null;
 
 // Source: data/sanity/queries.ts
 // Variable: SHOP_QUERY
-// Query: *[_type == 'shop'][0]{    _type,    _id,    _updatedAt,    _createdAt,    "status": select(_id in path("drafts.**") => "draft", "published"),    "name": "Shop",    "slug": "/products",    "pageBuilder": pageBuilder[]{        _key,  _type,  "cover": cover[] {    _type,    "picture": select(_type == "picture" => {      asset,      crop,      hotspot,      alt,      "lqip": asset->metadata.lqip,    }),    "color": select(_type == "color" => hex)  },  content,  "textColor": coalesce(textColor.hex, 'black'),  "columns": columns[] {    _key,    _type,    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),    // productBlock    "product": select(_type == "productBlock" => product-> {      "title": store.title,      "slug": store.slug.current,      "price": store.priceRange.minVariantPrice,      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),      "hoverMedia": gallery[featuredHover == true][0].media {        mediaType,        "imageUrl": select(mediaType == "image" => image.asset->url),        "playbackId": select(mediaType == "video" => video.asset->playbackId),      },    }),    // imageBlock   "items": select(_type == "imageBlock" => items[] {      mediaType,      "image": select(mediaType == "image" => {        "_type": "image",        "asset": image.asset,        "crop": image.crop,        "hotspot": image.hotspot,        "alt": image.alt,        "lqip": image.asset->metadata.lqip,      }),      "video": select(mediaType == "video" => {        "playbackId": video.asset->playbackId,        "aspectRatio": video.asset->data.aspect_ratio,      }),    }),    "title": select(_type == "imageBlock" => title),    "description": select(_type == "imageBlock" => description),  }    },    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
+// Query: *[_type == 'shop'][0]{    _type,    _id,    _updatedAt,    _createdAt,    "status": select(_id in path("drafts.**") => "draft", "published"),    "name": "Shop",    "slug": "/products",    "pageBuilder": pageBuilder[]{        _key,  _type,  "cover": cover[] {    _type,    "picture": select(_type == "picture" => {      asset,      crop,      hotspot,      alt,      "lqip": asset->metadata.lqip,    }),    "color": select(_type == "color" => hex)  },  content,  "textColor": coalesce(textColor.hex, 'black'),  "columns": columns[] {    _key,    _type,    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),    // productBlock (only live products: Shopify drafts / deleted render nothing)    "product": select(_type == "productBlock" && product->store.status == "active" && product->store.isDeleted != true => product-> {      "title": store.title,      "slug": store.slug.current,      "price": store.priceRange.minVariantPrice,      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),      "hoverMedia": gallery[featuredHover == true][0].media {        mediaType,        "imageUrl": select(mediaType == "image" => image.asset->url),        "playbackId": select(mediaType == "video" => video.asset->playbackId),      },    }),    // imageBlock   "items": select(_type == "imageBlock" => items[] {      mediaType,      "image": select(mediaType == "image" => {        "_type": "image",        "asset": image.asset,        "crop": image.crop,        "hotspot": image.hotspot,        "alt": image.alt,        "lqip": image.asset->metadata.lqip,      }),      "video": select(mediaType == "video" => {        "playbackId": video.asset->playbackId,        "aspectRatio": video.asset->data.aspect_ratio,      }),    }),    "title": select(_type == "imageBlock" => title),    "description": select(_type == "imageBlock" => description),  }    },    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
 export type SHOP_QUERY_RESULT = {
   _type: "shop";
   _id: string;
@@ -1175,7 +1713,7 @@ export type SHOP_QUERY_RESULT = {
 
 // Source: data/sanity/queries.ts
 // Variable: PAGE_QUERY
-// Query: *[_type == 'page' && slug.current == $slug][0]{    _type,    _id,    _updatedAt,    _createdAt,    "status": select(_id in path("drafts.**") => "draft", "published"),    "name": coalesce(name, "Untitled Page"),    "slug": slug.current,    "pageBuilder": pageBuilder[]{        _key,  _type,  "cover": cover[] {    _type,    "picture": select(_type == "picture" => {      asset,      crop,      hotspot,      alt,      "lqip": asset->metadata.lqip,    }),    "color": select(_type == "color" => hex)  },  content,  "textColor": coalesce(textColor.hex, 'black'),  "columns": columns[] {    _key,    _type,    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),    // productBlock    "product": select(_type == "productBlock" => product-> {      "title": store.title,      "slug": store.slug.current,      "price": store.priceRange.minVariantPrice,      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),      "hoverMedia": gallery[featuredHover == true][0].media {        mediaType,        "imageUrl": select(mediaType == "image" => image.asset->url),        "playbackId": select(mediaType == "video" => video.asset->playbackId),      },    }),    // imageBlock   "items": select(_type == "imageBlock" => items[] {      mediaType,      "image": select(mediaType == "image" => {        "_type": "image",        "asset": image.asset,        "crop": image.crop,        "hotspot": image.hotspot,        "alt": image.alt,        "lqip": image.asset->metadata.lqip,      }),      "video": select(mediaType == "video" => {        "playbackId": video.asset->playbackId,        "aspectRatio": video.asset->data.aspect_ratio,      }),    }),    "title": select(_type == "imageBlock" => title),    "description": select(_type == "imageBlock" => description),  }    },    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
+// Query: *[_type == 'page' && slug.current == $slug][0]{    _type,    _id,    _updatedAt,    _createdAt,    "status": select(_id in path("drafts.**") => "draft", "published"),    "name": coalesce(name, "Untitled Page"),    "slug": slug.current,    "pageBuilder": pageBuilder[]{        _key,  _type,  "cover": cover[] {    _type,    "picture": select(_type == "picture" => {      asset,      crop,      hotspot,      alt,      "lqip": asset->metadata.lqip,    }),    "color": select(_type == "color" => hex)  },  content,  "textColor": coalesce(textColor.hex, 'black'),  "columns": columns[] {    _key,    _type,    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),    // productBlock (only live products: Shopify drafts / deleted render nothing)    "product": select(_type == "productBlock" && product->store.status == "active" && product->store.isDeleted != true => product-> {      "title": store.title,      "slug": store.slug.current,      "price": store.priceRange.minVariantPrice,      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),      "hoverMedia": gallery[featuredHover == true][0].media {        mediaType,        "imageUrl": select(mediaType == "image" => image.asset->url),        "playbackId": select(mediaType == "video" => video.asset->playbackId),      },    }),    // imageBlock   "items": select(_type == "imageBlock" => items[] {      mediaType,      "image": select(mediaType == "image" => {        "_type": "image",        "asset": image.asset,        "crop": image.crop,        "hotspot": image.hotspot,        "alt": image.alt,        "lqip": image.asset->metadata.lqip,      }),      "video": select(mediaType == "video" => {        "playbackId": video.asset->playbackId,        "aspectRatio": video.asset->data.aspect_ratio,      }),    }),    "title": select(_type == "imageBlock" => title),    "description": select(_type == "imageBlock" => description),  }    },    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
 export type PAGE_QUERY_RESULT = {
   _type: "page";
   _id: string;
@@ -1226,7 +1764,7 @@ export type PAGE_QUERY_RESULT = {
 
 // Source: data/sanity/queries.ts
 // Variable: COLLECTION_QUERY
-// Query: *[_type == 'collection' && store.slug.current == $slug][0]{    _type,    _id,    _updatedAt,    _createdAt,    "status": select(_id in path("drafts.**") => "draft", "published"),    "name": coalesce(name, "Untitled Collection"),    "slug": slug.current,    store,    "editorial": {      "_type":'page',      _id,      _updatedAt,      _createdAt,      "status": select(_id in path("drafts.**") => "draft", "published"),      "name": coalesce(name, "Untitled Page"),      "slug": store.slug.current,      pageBuilder[]{          _key,  _type,  "cover": cover[] {    _type,    "picture": select(_type == "picture" => {      asset,      crop,      hotspot,      alt,      "lqip": asset->metadata.lqip,    }),    "color": select(_type == "color" => hex)  },  content,  "textColor": coalesce(textColor.hex, 'black'),  "columns": columns[] {    _key,    _type,    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),    // productBlock    "product": select(_type == "productBlock" => product-> {      "title": store.title,      "slug": store.slug.current,      "price": store.priceRange.minVariantPrice,      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),      "hoverMedia": gallery[featuredHover == true][0].media {        mediaType,        "imageUrl": select(mediaType == "image" => image.asset->url),        "playbackId": select(mediaType == "video" => video.asset->playbackId),      },    }),    // imageBlock   "items": select(_type == "imageBlock" => items[] {      mediaType,      "image": select(mediaType == "image" => {        "_type": "image",        "asset": image.asset,        "crop": image.crop,        "hotspot": image.hotspot,        "alt": image.alt,        "lqip": image.asset->metadata.lqip,      }),      "video": select(mediaType == "video" => {        "playbackId": video.asset->playbackId,        "aspectRatio": video.asset->data.aspect_ratio,      }),    }),    "title": select(_type == "imageBlock" => title),    "description": select(_type == "imageBlock" => description),  }      },    },    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
+// Query: *[_type == 'collection' && store.slug.current == $slug][0]{    _type,    _id,    _updatedAt,    _createdAt,    "status": select(_id in path("drafts.**") => "draft", "published"),    "name": coalesce(name, "Untitled Collection"),    "slug": slug.current,    store,    "editorial": {      "_type":'page',      _id,      _updatedAt,      _createdAt,      "status": select(_id in path("drafts.**") => "draft", "published"),      "name": coalesce(name, "Untitled Page"),      "slug": store.slug.current,      pageBuilder[]{          _key,  _type,  "cover": cover[] {    _type,    "picture": select(_type == "picture" => {      asset,      crop,      hotspot,      alt,      "lqip": asset->metadata.lqip,    }),    "color": select(_type == "color" => hex)  },  content,  "textColor": coalesce(textColor.hex, 'black'),  "columns": columns[] {    _key,    _type,    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),    // productBlock (only live products: Shopify drafts / deleted render nothing)    "product": select(_type == "productBlock" && product->store.status == "active" && product->store.isDeleted != true => product-> {      "title": store.title,      "slug": store.slug.current,      "price": store.priceRange.minVariantPrice,      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),      "hoverMedia": gallery[featuredHover == true][0].media {        mediaType,        "imageUrl": select(mediaType == "image" => image.asset->url),        "playbackId": select(mediaType == "video" => video.asset->playbackId),      },    }),    // imageBlock   "items": select(_type == "imageBlock" => items[] {      mediaType,      "image": select(mediaType == "image" => {        "_type": "image",        "asset": image.asset,        "crop": image.crop,        "hotspot": image.hotspot,        "alt": image.alt,        "lqip": image.asset->metadata.lqip,      }),      "video": select(mediaType == "video" => {        "playbackId": video.asset->playbackId,        "aspectRatio": video.asset->data.aspect_ratio,      }),    }),    "title": select(_type == "imageBlock" => title),    "description": select(_type == "imageBlock" => description),  }      },    },    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
 export type COLLECTION_QUERY_RESULT = {
   _type: "collection";
   _id: string;
@@ -1295,10 +1833,11 @@ export type ALL_COLLECTIONS_QUERY_RESULT = Array<{
 
 // Source: data/sanity/queries.ts
 // Variable: ALL_PRODUCTS_QUERY
-// Query: *[_type == "product" && defined(store.slug.current) && !store.isDeleted] | order(store.title asc) {    _id,    "title": store.title,    "slug": store.slug.current,    category,    // Same within-category numbering as PRODUCT_QUERY's categoryPosition    // (oldest first), so cards and the product page show the same "001".    "categoryPosition": select(      defined(category) => count(*[        _type == "product" &&        category == ^.category &&        defined(store.slug.current) &&        store.isDeleted != true &&        _createdAt < ^._createdAt      ]) + 1    ),    "price": store.priceRange.minVariantPrice,    "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),  }
+// Query: *[_type == "product" && defined(store.slug.current) && !store.isDeleted && store.status == "active"] | order(store.title asc) {    _id,    "title": store.title,    productName,    "slug": store.slug.current,    category,    "productCategory": productCategory->title,    "hoverImage": hoverImage{asset, crop, hotspot, "lqip": asset->metadata.lqip},    "imageLqip": gallery[0].media.image.asset->metadata.lqip,    "hoverIconUrl": anchorIcon->image.asset->url,    // Same within-category numbering as PRODUCT_QUERY's categoryPosition    // (oldest first), so cards and the product page show the same "001".    "categoryPosition": select(      defined(category) => count(*[        _type == "product" &&        category == ^.category &&        defined(store.slug.current) &&        store.isDeleted != true &&        store.status == "active" &&        _createdAt < ^._createdAt      ]) + 1    ),    "price": store.priceRange.minVariantPrice,    "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),  }
 export type ALL_PRODUCTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
+  productName: string | null;
   slug: string | null;
   category:
     | "BALANCE"
@@ -1308,14 +1847,28 @@ export type ALL_PRODUCTS_QUERY_RESULT = Array<{
     | "PRESSURE"
     | "REPETITION"
     | null;
+  productCategory: string | null;
+  hoverImage: {
+    asset: SanityImageAssetReference | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    lqip: string | null;
+  } | null;
+  imageLqip: string | null;
+  hoverIconUrl: string | null;
   categoryPosition: number;
   price: number | null;
   imageUrl: string | null;
 }>;
 
 // Source: data/sanity/queries.ts
+// Variable: PRODUCT_CATEGORIES_QUERY
+// Query: *[_type == "productCategory" && defined(title)] | order(coalesce(order, 9999) asc, title asc).title
+export type PRODUCT_CATEGORIES_QUERY_RESULT = Array<string>;
+
+// Source: data/sanity/queries.ts
 // Variable: MORE_PRODUCTS_QUERY
-// Query: *[_type == "product" && _id != $skip && defined(store.slug.current)] | order(date desc, _updatedAt desc) [0...$limit] {    ...,  }
+// Query: *[_type == "product" && _id != $skip && defined(store.slug.current) && store.status == "active" && store.isDeleted != true] | order(date desc, _updatedAt desc) [0...$limit] {    ...,  }
 export type MORE_PRODUCTS_QUERY_RESULT = Array<{
   _id: string;
   _type: "product";
@@ -1324,8 +1877,25 @@ export type MORE_PRODUCTS_QUERY_RESULT = Array<{
   _rev: string;
   titleProxy?: ProxyString;
   slugProxy?: ProxyString;
+  productName?: string;
   category?:
     "BALANCE" | "BLOOM" | "FLOW" | "MOMENTUM" | "PRESSURE" | "REPETITION";
+  productCategory?: ProductCategoryReference;
+  hoverImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  anchorIcon?: AnchorIconReference;
+  hoverIcon?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
   relatedProducts?: Array<
     {
       _key: string;
@@ -1353,7 +1923,7 @@ export type MORE_PRODUCTS_QUERY_RESULT = Array<{
 
 // Source: data/sanity/queries.ts
 // Variable: ALL_REVIEWS_QUERY
-// Query: *[_type == "review" && !(_id in path("drafts.**"))]    | order(coalesce(date, _createdAt) desc) {    _id,    name,    rating,    body,    age,    hairLength,    hairType,    heatType,    "productTitle": product->store.title,    "variantTitle": variant->store.title,    "category": product->category,    "categoryPosition": select(      defined(product->category) => count(*[        _type == "product" &&        category == ^.product->category &&        defined(store.slug.current) &&        store.isDeleted != true &&        _createdAt < ^.product->_createdAt      ]) + 1    ),  }
+// Query: *[_type == "review" && !(_id in path("drafts.**"))]    | order(coalesce(date, _createdAt) desc) {    _id,    name,    rating,    body,    age,    hairLength,    hairType,    heatType,    "productTitle": product->store.title,    "productName": product->productName,    "variantTitle": variant->store.title,    "category": product->category,    "categoryPosition": select(      defined(product->category) => count(*[        _type == "product" &&        category == ^.product->category &&        defined(store.slug.current) &&        store.isDeleted != true &&        store.status == "active" &&        _createdAt < ^.product->_createdAt      ]) + 1    ),  }
 export type ALL_REVIEWS_QUERY_RESULT = Array<{
   _id: string;
   name: string;
@@ -1364,6 +1934,7 @@ export type ALL_REVIEWS_QUERY_RESULT = Array<{
   hairType: string | null;
   heatType: "Infrared" | "Traditional" | null;
   productTitle: string | null;
+  productName: string | null;
   variantTitle: string | null;
   category:
     | "BALANCE"
@@ -1378,7 +1949,7 @@ export type ALL_REVIEWS_QUERY_RESULT = Array<{
 
 // Source: data/sanity/queries.ts
 // Variable: PRODUCT_QUERY
-// Query: *[_type == "product" && store.slug.current == $slug] [0] {    _type,    _id,    _updatedAt,    _createdAt,    overwriteDefaultInformationFields,    "defaultProductInformation": *[ _type == 'settings'][0].defaultProductInformation,    productInformation,    category,    // "Pressure 001": this product's 1-based position within its own    // category, oldest first (by creation date in Sanity, i.e. when it    // first synced from Shopify). Products deleted in Shopify don't count.    "categoryPosition": select(      defined(category) => count(*[        _type == "product" &&        category == ^.category &&        defined(store.slug.current) &&        store.isDeleted != true &&        _createdAt < ^._createdAt      ]) + 1    ),    "relatedProducts": relatedProducts[defined(@->store.slug.current) && defined(@->category)]->{      "slug": store.slug.current,      "title": store.title,      category,    },    description,    ingredients,    howToUse,    shipping,    whereWeLive,    "status": select(_id in path("drafts.**") => "draft", "published"),    "name": coalesce(name, "Untitled Page"),    "slug": store.slug.current,   "gallery": gallery[] {      "mediaType": media.mediaType,      "image": select(media.mediaType == "image" => {        "_type": "image",        "asset": media.image.asset,        "crop": media.image.crop,        "hotspot": media.image.hotspot,        "alt": media.image.alt,        "lqip": media.image.asset->metadata.lqip,      }),      "video": select(media.mediaType == "video" => {        "playbackId": media.video.asset->playbackId,        "aspectRatio": media.video.asset->data.aspect_ratio,      }),      "featuredHover": featuredHover,    },    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
+// Query: *[_type == "product" && store.slug.current == $slug] [0] {    _type,    _id,    _updatedAt,    _createdAt,    overwriteDefaultInformationFields,    "defaultProductInformation": *[ _type == 'settings'][0].defaultProductInformation,    productInformation,    productName,    category,    "hoverIconUrl": anchorIcon->image.asset->url,    // "Pressure 001": this product's 1-based position within its own    // category, oldest first (by creation date in Sanity, i.e. when it    // first synced from Shopify). Products deleted in Shopify don't count.    "categoryPosition": select(      defined(category) => count(*[        _type == "product" &&        category == ^.category &&        defined(store.slug.current) &&        store.isDeleted != true &&        store.status == "active" &&        _createdAt < ^._createdAt      ]) + 1    ),    "relatedProducts": relatedProducts[defined(@->store.slug.current) && defined(@->category) && @->store.status == "active" && @->store.isDeleted != true]->{      "slug": store.slug.current,      "title": store.title,      category,    },    description,    ingredients,    howToUse,    shipping,    whereWeLive,    "status": select(_id in path("drafts.**") => "draft", "published"),    // Shopify product status: only "active" products show on the storefront    "isActive": store.status == "active" && store.isDeleted != true,    "name": coalesce(name, "Untitled Page"),    "slug": store.slug.current,   "gallery": gallery[] {      "mediaType": media.mediaType,      "image": select(media.mediaType == "image" => {        "_type": "image",        "asset": media.image.asset,        "crop": media.image.crop,        "hotspot": media.image.hotspot,        "alt": media.image.alt,        "lqip": media.image.asset->metadata.lqip,      }),      "video": select(media.mediaType == "video" => {        "playbackId": media.video.asset->playbackId,        "aspectRatio": media.video.asset->data.aspect_ratio,      }),      "featuredHover": featuredHover,    },    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
 export type PRODUCT_QUERY_RESULT = {
   _type: "product";
   _id: string;
@@ -1395,6 +1966,7 @@ export type PRODUCT_QUERY_RESULT = {
       _key: string;
     } & ProductInformation
   > | null;
+  productName: string | null;
   category:
     | "BALANCE"
     | "BLOOM"
@@ -1403,6 +1975,7 @@ export type PRODUCT_QUERY_RESULT = {
     | "PRESSURE"
     | "REPETITION"
     | null;
+  hoverIconUrl: string | null;
   categoryPosition: number;
   relatedProducts: Array<{
     slug: string | null;
@@ -1422,6 +1995,7 @@ export type PRODUCT_QUERY_RESULT = {
   shipping: string | null;
   whereWeLive: string | null;
   status: "draft" | "published";
+  isActive: boolean | false | true;
   name: "Untitled Page";
   slug: string | null;
   gallery: Array<{
@@ -1445,16 +2019,17 @@ export type PRODUCT_QUERY_RESULT = {
 
 // Source: data/sanity/queries.ts
 // Variable: PRODUCT_METADATA_QUERY
-// Query: *[_type == "product" && store.slug.current == $slug] [0] {    _type,    _id,    store  }
+// Query: *[_type == "product" && store.slug.current == $slug] [0] {    _type,    _id,    productName,    store  }
 export type PRODUCT_METADATA_QUERY_RESULT = {
   _type: "product";
   _id: string;
+  productName: string | null;
   store: ShopifyProduct | null;
 } | null;
 
 // Source: data/sanity/queries.ts
 // Variable: ALL_PRODUCT_PAGES_SLUGS
-// Query: *[_type == "product" && defined(store.slug.current)]  {"slug": store.slug.current}
+// Query: *[_type == "product" && defined(store.slug.current) && store.status == "active" && store.isDeleted != true]  {"slug": store.slug.current}
 export type ALL_PRODUCT_PAGES_SLUGS_RESULT = Array<{
   slug: string | null;
 }>;
@@ -1464,6 +2039,60 @@ export type ALL_PRODUCT_PAGES_SLUGS_RESULT = Array<{
 // Query: *[_type == "collection" && defined(store.slug.current)]  {"slug": store.slug.current}
 export type ALL_COLLECTION_PAGES_SLUGS_RESULT = Array<{
   slug: string | null;
+}>;
+
+// Source: data/sanity/queries.ts
+// Variable: LEGAL_PAGE_QUERY
+// Query: *[_type == "legalPage" && slug.current == $slug][0]{    _id,    _type,    title,    "slug": slug.current,    lastUpdated,    intro,    sections[]{ _key, heading, body },    pageSeo{  _type,  "title": coalesce(title, ^.name),  description,  ogImage}  }
+export type LEGAL_PAGE_QUERY_RESULT = {
+  _id: string;
+  _type: "legalPage";
+  title: string;
+  slug: string;
+  lastUpdated: string | null;
+  intro: string | null;
+  sections: Array<{
+    _key: string;
+    heading: string;
+    body: Array<{
+      children?: Array<{
+        marks?: Array<string>;
+        text?: string;
+        _type: "span";
+        _key: string;
+      }>;
+      style?: "h4" | "normal" | "serif";
+      listItem?: "bullet";
+      markDefs?: Array<{
+        href?: string;
+        _type: "link";
+        _key: string;
+      }>;
+      level?: number;
+      _type: "block";
+      _key: string;
+    }> | null;
+  }> | null;
+  pageSeo: {
+    _type: "pageSeo";
+    title: PlaceholderString | null;
+    description: string | null;
+    ogImage: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      _type: "image";
+    } | null;
+  } | null;
+} | null;
+
+// Source: data/sanity/queries.ts
+// Variable: ALL_LEGAL_PAGE_SLUGS
+// Query: *[_type == "legalPage" && defined(slug.current)]  {"slug": slug.current}
+export type ALL_LEGAL_PAGE_SLUGS_RESULT = Array<{
+  slug: string;
 }>;
 
 // Source: data/sanity/queries.ts
@@ -1498,12 +2127,16 @@ export type ARCHIVE_QUERY_RESULT = {
 
 // Source: data/sanity/queries.ts
 // Variable: ALL_POSTS_QUERY
-// Query: *[_type == "post"] | order(date desc){    _id,    title,    "slug": slug.current,    authors,    date,    readDuration,    category,    excerpt,    "cover": {      "mediaType": cover.mediaType,      "image": select(cover.mediaType == "image" => {        "_type": "image",        "asset": cover.image.asset,        "crop": cover.image.crop,        "hotspot": cover.image.hotspot,        "alt": cover.image.alt,        "lqip": cover.image.asset->metadata.lqip,      }),      "video": select(cover.mediaType == "video" => {        "playbackId": cover.video.asset->playbackId,        "aspectRatio": cover.video.asset->data.aspect_ratio,      }),    },  }
+// Query: *[_type == "post" && defined(slug.current)] | order(date desc){    _id,    title,    "slug": slug.current,    authors,    credits[]{role, name},    date,    readDuration,    category,    excerpt,    "cover": {      "mediaType": cover.mediaType,      "image": select(cover.mediaType == "image" => {        "_type": "image",        "asset": cover.image.asset,        "crop": cover.image.crop,        "hotspot": cover.image.hotspot,        "alt": cover.image.alt,        "lqip": cover.image.asset->metadata.lqip,      }),      "video": select(cover.mediaType == "video" => {        "playbackId": cover.video.asset->playbackId,        "aspectRatio": cover.video.asset->data.aspect_ratio,      }),    },  }
 export type ALL_POSTS_QUERY_RESULT = Array<{
   _id: string;
   title: string;
   slug: string;
   authors: Array<string> | null;
+  credits: Array<{
+    role: string | null;
+    name: string;
+  }> | null;
   date: string;
   readDuration: number | null;
   category:
@@ -1672,23 +2305,26 @@ export type ALL_POST_SLUGS_RESULT = Array<{
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    "\n  *[_type == \"settings\"][0]{\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    \"title\": coalesce(title, \"Untitled Store\"),\n    metadataBase,\n    defaultProductInformation,\n    header{\n      _type,\n      headerDescription,\n      announcementBar{\n        _type,\n        content,\n        \"link\": links[0]{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'page' => page->name,\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n}\n      },\n      \"links\": links[]{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'page' => page->name,\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n}\n    },\n    footer{\n      _type,\n      \"shopLinks\": shopLinks[]{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'page' => page->name,\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n      infoLinks{\n        \"stockists\": stockists{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'page' => page->name,\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n        \"shippingAndReturns\": shippingAndReturns{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'page' => page->name,\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n        \"termsAndConditions\": termsAndConditions{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'page' => page->name,\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n        \"privacyPolicy\": privacyPolicy{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'page' => page->name,\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n      },\n      \"connectLinks\": connectLinks[]{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'page' => page->name,\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n    },\n  }": SETTINGS_QUERY_RESULT;
-    "\n  *[_type == 'home' ][0]{\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    \"status\": select(_id in path(\"drafts.**\") => \"draft\", \"published\"),\n    \"name\": \"Home\",\n    \"slug\": \"/\",\n    \"sections\": sections[]{\n  sectionName,\n  anchorName,\n  icon,\n  \"image1\": image1{asset, crop, hotspot, alt, \"lqip\": asset->metadata.lqip},\n  \"image3\": image3{asset, crop, hotspot, alt, \"lqip\": asset->metadata.lqip},\n  sectionIntro,\n  sectionDescription,\n  \"link\": link{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'page' => page->name,\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n}\n},\n    pageSeo{\n  _type,\n  \"title\": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n": HOME_QUERY_RESULT;
-    "\n  *[_type == 'home'][0].sections[]{sectionName, anchorName, icon}\n": ANCHOR_NAMES_QUERY_RESULT;
-    '\n  *[_type == \'shop\'][0]{\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    "status": select(_id in path("drafts.**") => "draft", "published"),\n    "name": "Shop",\n    "slug": "/products",\n    "pageBuilder": pageBuilder[]{\n      \n  _key,\n  _type,\n  "cover": cover[] {\n    _type,\n    "picture": select(_type == "picture" => {\n      asset,\n      crop,\n      hotspot,\n      alt,\n      "lqip": asset->metadata.lqip,\n    }),\n    "color": select(_type == "color" => hex)\n  },\n  content,\n  "textColor": coalesce(textColor.hex, \'black\'),\n  "columns": columns[] {\n    _key,\n    _type,\n    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),\n    // productBlock\n    "product": select(_type == "productBlock" => product-> {\n      "title": store.title,\n      "slug": store.slug.current,\n      "price": store.priceRange.minVariantPrice,\n      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),\n      "hoverMedia": gallery[featuredHover == true][0].media {\n        mediaType,\n        "imageUrl": select(mediaType == "image" => image.asset->url),\n        "playbackId": select(mediaType == "video" => video.asset->playbackId),\n      },\n    }),\n    // imageBlock\n   "items": select(_type == "imageBlock" => items[] {\n      mediaType,\n      "image": select(mediaType == "image" => {\n        "_type": "image",\n        "asset": image.asset,\n        "crop": image.crop,\n        "hotspot": image.hotspot,\n        "alt": image.alt,\n        "lqip": image.asset->metadata.lqip,\n      }),\n      "video": select(mediaType == "video" => {\n        "playbackId": video.asset->playbackId,\n        "aspectRatio": video.asset->data.aspect_ratio,\n      }),\n    }),\n    "title": select(_type == "imageBlock" => title),\n    "description": select(_type == "imageBlock" => description),\n  }\n\n    },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': SHOP_QUERY_RESULT;
-    '\n  *[_type == \'page\' && slug.current == $slug][0]{\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    "status": select(_id in path("drafts.**") => "draft", "published"),\n    "name": coalesce(name, "Untitled Page"),\n    "slug": slug.current,\n    "pageBuilder": pageBuilder[]{\n      \n  _key,\n  _type,\n  "cover": cover[] {\n    _type,\n    "picture": select(_type == "picture" => {\n      asset,\n      crop,\n      hotspot,\n      alt,\n      "lqip": asset->metadata.lqip,\n    }),\n    "color": select(_type == "color" => hex)\n  },\n  content,\n  "textColor": coalesce(textColor.hex, \'black\'),\n  "columns": columns[] {\n    _key,\n    _type,\n    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),\n    // productBlock\n    "product": select(_type == "productBlock" => product-> {\n      "title": store.title,\n      "slug": store.slug.current,\n      "price": store.priceRange.minVariantPrice,\n      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),\n      "hoverMedia": gallery[featuredHover == true][0].media {\n        mediaType,\n        "imageUrl": select(mediaType == "image" => image.asset->url),\n        "playbackId": select(mediaType == "video" => video.asset->playbackId),\n      },\n    }),\n    // imageBlock\n   "items": select(_type == "imageBlock" => items[] {\n      mediaType,\n      "image": select(mediaType == "image" => {\n        "_type": "image",\n        "asset": image.asset,\n        "crop": image.crop,\n        "hotspot": image.hotspot,\n        "alt": image.alt,\n        "lqip": image.asset->metadata.lqip,\n      }),\n      "video": select(mediaType == "video" => {\n        "playbackId": video.asset->playbackId,\n        "aspectRatio": video.asset->data.aspect_ratio,\n      }),\n    }),\n    "title": select(_type == "imageBlock" => title),\n    "description": select(_type == "imageBlock" => description),\n  }\n\n    },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': PAGE_QUERY_RESULT;
-    '\n  *[_type == \'collection\' && store.slug.current == $slug][0]{\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    "status": select(_id in path("drafts.**") => "draft", "published"),\n    "name": coalesce(name, "Untitled Collection"),\n    "slug": slug.current,\n    store,\n    "editorial": {\n      "_type":\'page\',\n      _id,\n      _updatedAt,\n      _createdAt,\n      "status": select(_id in path("drafts.**") => "draft", "published"),\n      "name": coalesce(name, "Untitled Page"),\n      "slug": store.slug.current,\n      pageBuilder[]{\n        \n  _key,\n  _type,\n  "cover": cover[] {\n    _type,\n    "picture": select(_type == "picture" => {\n      asset,\n      crop,\n      hotspot,\n      alt,\n      "lqip": asset->metadata.lqip,\n    }),\n    "color": select(_type == "color" => hex)\n  },\n  content,\n  "textColor": coalesce(textColor.hex, \'black\'),\n  "columns": columns[] {\n    _key,\n    _type,\n    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),\n    // productBlock\n    "product": select(_type == "productBlock" => product-> {\n      "title": store.title,\n      "slug": store.slug.current,\n      "price": store.priceRange.minVariantPrice,\n      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),\n      "hoverMedia": gallery[featuredHover == true][0].media {\n        mediaType,\n        "imageUrl": select(mediaType == "image" => image.asset->url),\n        "playbackId": select(mediaType == "video" => video.asset->playbackId),\n      },\n    }),\n    // imageBlock\n   "items": select(_type == "imageBlock" => items[] {\n      mediaType,\n      "image": select(mediaType == "image" => {\n        "_type": "image",\n        "asset": image.asset,\n        "crop": image.crop,\n        "hotspot": image.hotspot,\n        "alt": image.alt,\n        "lqip": image.asset->metadata.lqip,\n      }),\n      "video": select(mediaType == "video" => {\n        "playbackId": video.asset->playbackId,\n        "aspectRatio": video.asset->data.aspect_ratio,\n      }),\n    }),\n    "title": select(_type == "imageBlock" => title),\n    "description": select(_type == "imageBlock" => description),\n  }\n\n      },\n    },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': COLLECTION_QUERY_RESULT;
+    "\n  coalesce(*[_id == \"settings\"][0], *[_type == \"settings\"] | order(_updatedAt desc)[0]){\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    \"title\": coalesce(title, \"Untitled Store\"),\n    metadataBase,\n    defaultProductInformation,\n    header{\n      _type,\n      headerDescription,\n      announcementBar{\n        _type,\n        content,\n        \"link\": links[0]{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'productCategory' => '/products?category=' + productCategory->title,\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'productCategory' => productCategory->title,\n      linkType == 'page' => coalesce(page->name, page->title),\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n}\n      },\n      \"links\": links[]{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'productCategory' => '/products?category=' + productCategory->title,\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'productCategory' => productCategory->title,\n      linkType == 'page' => coalesce(page->name, page->title),\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n}\n    },\n    footer{\n      _type,\n      \"shopLinks\": shopLinks[]{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'productCategory' => '/products?category=' + productCategory->title,\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'productCategory' => productCategory->title,\n      linkType == 'page' => coalesce(page->name, page->title),\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n      infoLinks{\n        \"stockists\": stockists{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'productCategory' => '/products?category=' + productCategory->title,\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'productCategory' => productCategory->title,\n      linkType == 'page' => coalesce(page->name, page->title),\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n        \"shippingAndReturns\": shippingAndReturns{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'productCategory' => '/products?category=' + productCategory->title,\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'productCategory' => productCategory->title,\n      linkType == 'page' => coalesce(page->name, page->title),\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n        \"termsAndConditions\": termsAndConditions{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'productCategory' => '/products?category=' + productCategory->title,\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'productCategory' => productCategory->title,\n      linkType == 'page' => coalesce(page->name, page->title),\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n        \"privacyPolicy\": privacyPolicy{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'productCategory' => '/products?category=' + productCategory->title,\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'productCategory' => productCategory->title,\n      linkType == 'page' => coalesce(page->name, page->title),\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n      },\n      \"connectLinks\": connectLinks[]{\n  _type,\n  _key,\n  linkType,\n  \"url\": select(\n    linkType == 'href' => href,\n    linkType == 'home' => '/',\n    linkType == 'plp' => '/products',\n    linkType == 'productCategory' => '/products?category=' + productCategory->title,\n    linkType == 'page' => '/' + page->slug.current,\n    linkType == 'product' => '/products/' + product->store.slug.current,\n    linkType == 'collection' => '/collections/' + collection->store.slug.current,\n  ),\n  \"label\": select(\n      label.length > 0 => label,\n      linkType == 'home' => 'Home',\n      linkType == 'plp' => 'All Products',\n      linkType == 'productCategory' => productCategory->title,\n      linkType == 'page' => coalesce(page->name, page->title),\n      linkType == 'product' => product->store.title,\n      linkType == 'collection' => collection->store.title,\n      \"Link\"\n    ),\n  openInNewTab\n},\n    },\n  }": SETTINGS_QUERY_RESULT;
+    '\n  *[_type == \'home\' ][0]{\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    "status": select(_id in path("drafts.**") => "draft", "published"),\n    "name": "Home",\n    "slug": "/",\n    "sections": sections[]{\n  sectionName,\n  anchorName,\n  icon,\n  "iconUrl": anchorIcon->image.asset->url,\n  "image1": image1{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip},\n  "image3": image3{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip},\n  "image1Mobile": image1Mobile{asset, crop, hotspot, "lqip": asset->metadata.lqip},\n  "image3Mobile": image3Mobile{asset, crop, hotspot, "lqip": asset->metadata.lqip},\n  sectionIntro,\n  sectionDescription,\n  "link": link{\n  _type,\n  _key,\n  linkType,\n  "url": select(\n    linkType == \'href\' => href,\n    linkType == \'home\' => \'/\',\n    linkType == \'plp\' => \'/products\',\n    linkType == \'productCategory\' => \'/products?category=\' + productCategory->title,\n    linkType == \'page\' => \'/\' + page->slug.current,\n    linkType == \'product\' => \'/products/\' + product->store.slug.current,\n    linkType == \'collection\' => \'/collections/\' + collection->store.slug.current,\n  ),\n  "label": select(\n      label.length > 0 => label,\n      linkType == \'home\' => \'Home\',\n      linkType == \'plp\' => \'All Products\',\n      linkType == \'productCategory\' => productCategory->title,\n      linkType == \'page\' => coalesce(page->name, page->title),\n      linkType == \'product\' => product->store.title,\n      linkType == \'collection\' => collection->store.title,\n      "Link"\n    ),\n  openInNewTab\n}\n},\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': HOME_QUERY_RESULT;
+    "\n  *[_type == 'home'][0].sections[]{sectionName, anchorName, icon, \"iconUrl\": anchorIcon->image.asset->url}\n": ANCHOR_NAMES_QUERY_RESULT;
+    '\n  *[_type == \'shop\'][0]{\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    "status": select(_id in path("drafts.**") => "draft", "published"),\n    "name": "Shop",\n    "slug": "/products",\n    "pageBuilder": pageBuilder[]{\n      \n  _key,\n  _type,\n  "cover": cover[] {\n    _type,\n    "picture": select(_type == "picture" => {\n      asset,\n      crop,\n      hotspot,\n      alt,\n      "lqip": asset->metadata.lqip,\n    }),\n    "color": select(_type == "color" => hex)\n  },\n  content,\n  "textColor": coalesce(textColor.hex, \'black\'),\n  "columns": columns[] {\n    _key,\n    _type,\n    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),\n    // productBlock (only live products: Shopify drafts / deleted render nothing)\n    "product": select(_type == "productBlock" && product->store.status == "active" && product->store.isDeleted != true => product-> {\n      "title": store.title,\n      "slug": store.slug.current,\n      "price": store.priceRange.minVariantPrice,\n      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),\n      "hoverMedia": gallery[featuredHover == true][0].media {\n        mediaType,\n        "imageUrl": select(mediaType == "image" => image.asset->url),\n        "playbackId": select(mediaType == "video" => video.asset->playbackId),\n      },\n    }),\n    // imageBlock\n   "items": select(_type == "imageBlock" => items[] {\n      mediaType,\n      "image": select(mediaType == "image" => {\n        "_type": "image",\n        "asset": image.asset,\n        "crop": image.crop,\n        "hotspot": image.hotspot,\n        "alt": image.alt,\n        "lqip": image.asset->metadata.lqip,\n      }),\n      "video": select(mediaType == "video" => {\n        "playbackId": video.asset->playbackId,\n        "aspectRatio": video.asset->data.aspect_ratio,\n      }),\n    }),\n    "title": select(_type == "imageBlock" => title),\n    "description": select(_type == "imageBlock" => description),\n  }\n\n    },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': SHOP_QUERY_RESULT;
+    '\n  *[_type == \'page\' && slug.current == $slug][0]{\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    "status": select(_id in path("drafts.**") => "draft", "published"),\n    "name": coalesce(name, "Untitled Page"),\n    "slug": slug.current,\n    "pageBuilder": pageBuilder[]{\n      \n  _key,\n  _type,\n  "cover": cover[] {\n    _type,\n    "picture": select(_type == "picture" => {\n      asset,\n      crop,\n      hotspot,\n      alt,\n      "lqip": asset->metadata.lqip,\n    }),\n    "color": select(_type == "color" => hex)\n  },\n  content,\n  "textColor": coalesce(textColor.hex, \'black\'),\n  "columns": columns[] {\n    _key,\n    _type,\n    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),\n    // productBlock (only live products: Shopify drafts / deleted render nothing)\n    "product": select(_type == "productBlock" && product->store.status == "active" && product->store.isDeleted != true => product-> {\n      "title": store.title,\n      "slug": store.slug.current,\n      "price": store.priceRange.minVariantPrice,\n      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),\n      "hoverMedia": gallery[featuredHover == true][0].media {\n        mediaType,\n        "imageUrl": select(mediaType == "image" => image.asset->url),\n        "playbackId": select(mediaType == "video" => video.asset->playbackId),\n      },\n    }),\n    // imageBlock\n   "items": select(_type == "imageBlock" => items[] {\n      mediaType,\n      "image": select(mediaType == "image" => {\n        "_type": "image",\n        "asset": image.asset,\n        "crop": image.crop,\n        "hotspot": image.hotspot,\n        "alt": image.alt,\n        "lqip": image.asset->metadata.lqip,\n      }),\n      "video": select(mediaType == "video" => {\n        "playbackId": video.asset->playbackId,\n        "aspectRatio": video.asset->data.aspect_ratio,\n      }),\n    }),\n    "title": select(_type == "imageBlock" => title),\n    "description": select(_type == "imageBlock" => description),\n  }\n\n    },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': PAGE_QUERY_RESULT;
+    '\n  *[_type == \'collection\' && store.slug.current == $slug][0]{\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    "status": select(_id in path("drafts.**") => "draft", "published"),\n    "name": coalesce(name, "Untitled Collection"),\n    "slug": slug.current,\n    store,\n    "editorial": {\n      "_type":\'page\',\n      _id,\n      _updatedAt,\n      _createdAt,\n      "status": select(_id in path("drafts.**") => "draft", "published"),\n      "name": coalesce(name, "Untitled Page"),\n      "slug": store.slug.current,\n      pageBuilder[]{\n        \n  _key,\n  _type,\n  "cover": cover[] {\n    _type,\n    "picture": select(_type == "picture" => {\n      asset,\n      crop,\n      hotspot,\n      alt,\n      "lqip": asset->metadata.lqip,\n    }),\n    "color": select(_type == "color" => hex)\n  },\n  content,\n  "textColor": coalesce(textColor.hex, \'black\'),\n  "columns": columns[] {\n    _key,\n    _type,\n    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),\n    // productBlock (only live products: Shopify drafts / deleted render nothing)\n    "product": select(_type == "productBlock" && product->store.status == "active" && product->store.isDeleted != true => product-> {\n      "title": store.title,\n      "slug": store.slug.current,\n      "price": store.priceRange.minVariantPrice,\n      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),\n      "hoverMedia": gallery[featuredHover == true][0].media {\n        mediaType,\n        "imageUrl": select(mediaType == "image" => image.asset->url),\n        "playbackId": select(mediaType == "video" => video.asset->playbackId),\n      },\n    }),\n    // imageBlock\n   "items": select(_type == "imageBlock" => items[] {\n      mediaType,\n      "image": select(mediaType == "image" => {\n        "_type": "image",\n        "asset": image.asset,\n        "crop": image.crop,\n        "hotspot": image.hotspot,\n        "alt": image.alt,\n        "lqip": image.asset->metadata.lqip,\n      }),\n      "video": select(mediaType == "video" => {\n        "playbackId": video.asset->playbackId,\n        "aspectRatio": video.asset->data.aspect_ratio,\n      }),\n    }),\n    "title": select(_type == "imageBlock" => title),\n    "description": select(_type == "imageBlock" => description),\n  }\n\n      },\n    },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': COLLECTION_QUERY_RESULT;
     '\n  *[_type == "collection" && defined(store.slug.current) && !store.isDeleted] | order(date desc, _updatedAt desc) {\n    ...,\n  }\n': ALL_COLLECTIONS_QUERY_RESULT;
-    '\n  *[_type == "product" && defined(store.slug.current) && !store.isDeleted] | order(store.title asc) {\n    _id,\n    "title": store.title,\n    "slug": store.slug.current,\n    category,\n    // Same within-category numbering as PRODUCT_QUERY\'s categoryPosition\n    // (oldest first), so cards and the product page show the same "001".\n    "categoryPosition": select(\n      defined(category) => count(*[\n        _type == "product" &&\n        category == ^.category &&\n        defined(store.slug.current) &&\n        store.isDeleted != true &&\n        _createdAt < ^._createdAt\n      ]) + 1\n    ),\n    "price": store.priceRange.minVariantPrice,\n    "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),\n  }\n': ALL_PRODUCTS_QUERY_RESULT;
-    '\n  *[_type == "product" && _id != $skip && defined(store.slug.current)] | order(date desc, _updatedAt desc) [0...$limit] {\n    ...,\n  }\n': MORE_PRODUCTS_QUERY_RESULT;
-    '\n  *[_type == "review" && !(_id in path("drafts.**"))]\n    | order(coalesce(date, _createdAt) desc) {\n    _id,\n    name,\n    rating,\n    body,\n    age,\n    hairLength,\n    hairType,\n    heatType,\n    "productTitle": product->store.title,\n    "variantTitle": variant->store.title,\n    "category": product->category,\n    "categoryPosition": select(\n      defined(product->category) => count(*[\n        _type == "product" &&\n        category == ^.product->category &&\n        defined(store.slug.current) &&\n        store.isDeleted != true &&\n        _createdAt < ^.product->_createdAt\n      ]) + 1\n    ),\n  }\n': ALL_REVIEWS_QUERY_RESULT;
-    '\n  *[_type == "product" && store.slug.current == $slug] [0] {\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    overwriteDefaultInformationFields,\n    "defaultProductInformation": *[ _type == \'settings\'][0].defaultProductInformation,\n    productInformation,\n    category,\n    // "Pressure 001": this product\'s 1-based position within its own\n    // category, oldest first (by creation date in Sanity, i.e. when it\n    // first synced from Shopify). Products deleted in Shopify don\'t count.\n    "categoryPosition": select(\n      defined(category) => count(*[\n        _type == "product" &&\n        category == ^.category &&\n        defined(store.slug.current) &&\n        store.isDeleted != true &&\n        _createdAt < ^._createdAt\n      ]) + 1\n    ),\n    "relatedProducts": relatedProducts[defined(@->store.slug.current) && defined(@->category)]->{\n      "slug": store.slug.current,\n      "title": store.title,\n      category,\n    },\n    description,\n    ingredients,\n    howToUse,\n    shipping,\n    whereWeLive,\n    "status": select(_id in path("drafts.**") => "draft", "published"),\n    "name": coalesce(name, "Untitled Page"),\n    "slug": store.slug.current,\n   "gallery": gallery[] {\n      "mediaType": media.mediaType,\n      "image": select(media.mediaType == "image" => {\n        "_type": "image",\n        "asset": media.image.asset,\n        "crop": media.image.crop,\n        "hotspot": media.image.hotspot,\n        "alt": media.image.alt,\n        "lqip": media.image.asset->metadata.lqip,\n      }),\n      "video": select(media.mediaType == "video" => {\n        "playbackId": media.video.asset->playbackId,\n        "aspectRatio": media.video.asset->data.aspect_ratio,\n      }),\n      "featuredHover": featuredHover,\n    },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': PRODUCT_QUERY_RESULT;
-    '\n  *[_type == "product" && store.slug.current == $slug] [0] {\n    _type,\n    _id,\n    store\n  }\n': PRODUCT_METADATA_QUERY_RESULT;
-    '\n  *[_type == "product" && defined(store.slug.current)]\n  {"slug": store.slug.current}\n': ALL_PRODUCT_PAGES_SLUGS_RESULT;
+    '\n  *[_type == "product" && defined(store.slug.current) && !store.isDeleted && store.status == "active"] | order(store.title asc) {\n    _id,\n    "title": store.title,\n    productName,\n    "slug": store.slug.current,\n    category,\n    "productCategory": productCategory->title,\n    "hoverImage": hoverImage{asset, crop, hotspot, "lqip": asset->metadata.lqip},\n    "imageLqip": gallery[0].media.image.asset->metadata.lqip,\n    "hoverIconUrl": anchorIcon->image.asset->url,\n    // Same within-category numbering as PRODUCT_QUERY\'s categoryPosition\n    // (oldest first), so cards and the product page show the same "001".\n    "categoryPosition": select(\n      defined(category) => count(*[\n        _type == "product" &&\n        category == ^.category &&\n        defined(store.slug.current) &&\n        store.isDeleted != true &&\n        store.status == "active" &&\n        _createdAt < ^._createdAt\n      ]) + 1\n    ),\n    "price": store.priceRange.minVariantPrice,\n    "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),\n  }\n': ALL_PRODUCTS_QUERY_RESULT;
+    '\n  *[_type == "productCategory" && defined(title)] | order(coalesce(order, 9999) asc, title asc).title\n': PRODUCT_CATEGORIES_QUERY_RESULT;
+    '\n  *[_type == "product" && _id != $skip && defined(store.slug.current) && store.status == "active" && store.isDeleted != true] | order(date desc, _updatedAt desc) [0...$limit] {\n    ...,\n  }\n': MORE_PRODUCTS_QUERY_RESULT;
+    '\n  *[_type == "review" && !(_id in path("drafts.**"))]\n    | order(coalesce(date, _createdAt) desc) {\n    _id,\n    name,\n    rating,\n    body,\n    age,\n    hairLength,\n    hairType,\n    heatType,\n    "productTitle": product->store.title,\n    "productName": product->productName,\n    "variantTitle": variant->store.title,\n    "category": product->category,\n    "categoryPosition": select(\n      defined(product->category) => count(*[\n        _type == "product" &&\n        category == ^.product->category &&\n        defined(store.slug.current) &&\n        store.isDeleted != true &&\n        store.status == "active" &&\n        _createdAt < ^.product->_createdAt\n      ]) + 1\n    ),\n  }\n': ALL_REVIEWS_QUERY_RESULT;
+    '\n  *[_type == "product" && store.slug.current == $slug] [0] {\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    overwriteDefaultInformationFields,\n    "defaultProductInformation": *[ _type == \'settings\'][0].defaultProductInformation,\n    productInformation,\n    productName,\n    category,\n    "hoverIconUrl": anchorIcon->image.asset->url,\n    // "Pressure 001": this product\'s 1-based position within its own\n    // category, oldest first (by creation date in Sanity, i.e. when it\n    // first synced from Shopify). Products deleted in Shopify don\'t count.\n    "categoryPosition": select(\n      defined(category) => count(*[\n        _type == "product" &&\n        category == ^.category &&\n        defined(store.slug.current) &&\n        store.isDeleted != true &&\n        store.status == "active" &&\n        _createdAt < ^._createdAt\n      ]) + 1\n    ),\n    "relatedProducts": relatedProducts[defined(@->store.slug.current) && defined(@->category) && @->store.status == "active" && @->store.isDeleted != true]->{\n      "slug": store.slug.current,\n      "title": store.title,\n      category,\n    },\n    description,\n    ingredients,\n    howToUse,\n    shipping,\n    whereWeLive,\n    "status": select(_id in path("drafts.**") => "draft", "published"),\n    // Shopify product status: only "active" products show on the storefront\n    "isActive": store.status == "active" && store.isDeleted != true,\n    "name": coalesce(name, "Untitled Page"),\n    "slug": store.slug.current,\n   "gallery": gallery[] {\n      "mediaType": media.mediaType,\n      "image": select(media.mediaType == "image" => {\n        "_type": "image",\n        "asset": media.image.asset,\n        "crop": media.image.crop,\n        "hotspot": media.image.hotspot,\n        "alt": media.image.alt,\n        "lqip": media.image.asset->metadata.lqip,\n      }),\n      "video": select(media.mediaType == "video" => {\n        "playbackId": media.video.asset->playbackId,\n        "aspectRatio": media.video.asset->data.aspect_ratio,\n      }),\n      "featuredHover": featuredHover,\n    },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': PRODUCT_QUERY_RESULT;
+    '\n  *[_type == "product" && store.slug.current == $slug] [0] {\n    _type,\n    _id,\n    productName,\n    store\n  }\n': PRODUCT_METADATA_QUERY_RESULT;
+    '\n  *[_type == "product" && defined(store.slug.current) && store.status == "active" && store.isDeleted != true]\n  {"slug": store.slug.current}\n': ALL_PRODUCT_PAGES_SLUGS_RESULT;
     '\n  *[_type == "collection" && defined(store.slug.current)]\n  {"slug": store.slug.current}\n': ALL_COLLECTION_PAGES_SLUGS_RESULT;
+    '\n  *[_type == "legalPage" && slug.current == $slug][0]{\n    _id,\n    _type,\n    title,\n    "slug": slug.current,\n    lastUpdated,\n    intro,\n    sections[]{ _key, heading, body },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': LEGAL_PAGE_QUERY_RESULT;
+    '\n  *[_type == "legalPage" && defined(slug.current)]\n  {"slug": slug.current}\n': ALL_LEGAL_PAGE_SLUGS_RESULT;
     '\n  *[_type == "page" && defined(slug.current)]\n  {"slug": slug.current}\n': ALL_PAGES_SLUGS_RESULT;
     '\n  *[_type == "archive"][0]{\n    _type,\n    _id,\n    title,\n    description,\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': ARCHIVE_QUERY_RESULT;
-    '\n  *[_type == "post"] | order(date desc){\n    _id,\n    title,\n    "slug": slug.current,\n    authors,\n    date,\n    readDuration,\n    category,\n    excerpt,\n    "cover": {\n      "mediaType": cover.mediaType,\n      "image": select(cover.mediaType == "image" => {\n        "_type": "image",\n        "asset": cover.image.asset,\n        "crop": cover.image.crop,\n        "hotspot": cover.image.hotspot,\n        "alt": cover.image.alt,\n        "lqip": cover.image.asset->metadata.lqip,\n      }),\n      "video": select(cover.mediaType == "video" => {\n        "playbackId": cover.video.asset->playbackId,\n        "aspectRatio": cover.video.asset->data.aspect_ratio,\n      }),\n    },\n  }\n': ALL_POSTS_QUERY_RESULT;
+    '\n  *[_type == "post" && defined(slug.current)] | order(date desc){\n    _id,\n    title,\n    "slug": slug.current,\n    authors,\n    credits[]{role, name},\n    date,\n    readDuration,\n    category,\n    excerpt,\n    "cover": {\n      "mediaType": cover.mediaType,\n      "image": select(cover.mediaType == "image" => {\n        "_type": "image",\n        "asset": cover.image.asset,\n        "crop": cover.image.crop,\n        "hotspot": cover.image.hotspot,\n        "alt": cover.image.alt,\n        "lqip": cover.image.asset->metadata.lqip,\n      }),\n      "video": select(cover.mediaType == "video" => {\n        "playbackId": cover.video.asset->playbackId,\n        "aspectRatio": cover.video.asset->data.aspect_ratio,\n      }),\n    },\n  }\n': ALL_POSTS_QUERY_RESULT;
     '\n  *[_type == "post" && slug.current == $slug][0]{\n    _type,\n    _id,\n    title,\n    "slug": slug.current,\n    authors,\n    credits[]{role, name},\n    date,\n    readDuration,\n    category,\n    excerpt,\n    "cover": {\n      "mediaType": cover.mediaType,\n      "image": select(cover.mediaType == "image" => {\n        "_type": "image",\n        "asset": cover.image.asset,\n        "crop": cover.image.crop,\n        "hotspot": cover.image.hotspot,\n        "alt": cover.image.alt,\n        "lqip": cover.image.asset->metadata.lqip,\n        "dimensions": cover.image.asset->metadata.dimensions,\n      }),\n      "video": select(cover.mediaType == "video" => {\n        "playbackId": cover.video.asset->playbackId,\n        "aspectRatio": cover.video.asset->data.aspect_ratio,\n      }),\n    },\n    "pageBuilder": pageBuilder[]{\n      \n  _key,\n  _type,\n  // storyMediaBlock\n  "media": select(_type == "storyMediaBlock" => {\n    "mediaType": media.mediaType,\n    "image": select(media.mediaType == "image" => {\n      "_type": "image",\n      "asset": media.image.asset,\n      "crop": media.image.crop,\n      "hotspot": media.image.hotspot,\n      "alt": media.image.alt,\n      "lqip": media.image.asset->metadata.lqip,\n      "dimensions": media.image.asset->metadata.dimensions,\n    }),\n    "video": select(media.mediaType == "video" => {\n      "playbackId": media.video.asset->playbackId,\n      "aspectRatio": media.video.asset->data.aspect_ratio,\n    }),\n  }),\n  "layout": select(_type == "storyMediaBlock" => layout),\n  "width": select(_type == "storyMediaBlock" => width),\n  "secondMedia": select(_type == "storyMediaBlock" => {\n    "mediaType": secondMedia.mediaType,\n    "image": select(secondMedia.mediaType == "image" => {\n      "_type": "image",\n      "asset": secondMedia.image.asset,\n      "crop": secondMedia.image.crop,\n      "hotspot": secondMedia.image.hotspot,\n      "alt": secondMedia.image.alt,\n      "lqip": secondMedia.image.asset->metadata.lqip,\n      "dimensions": secondMedia.image.asset->metadata.dimensions,\n    }),\n    "video": select(secondMedia.mediaType == "video" => {\n      "playbackId": secondMedia.video.asset->playbackId,\n      "aspectRatio": secondMedia.video.asset->data.aspect_ratio,\n    }),\n  }),\n  // storyHeaderBlock\n  "text": select(_type == "storyHeaderBlock" => text),\n  // storyQuestionBlock\n  "continuation": select(_type == "storyQuestionBlock" => continuation),\n  "asker": select(_type == "storyQuestionBlock" => asker),\n  "question": select(_type == "storyQuestionBlock" => question),\n  "answerer": select(_type == "storyQuestionBlock" => answerer),\n  "answer": select(_type == "storyQuestionBlock" => answer),\n\n    },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': POST_QUERY_RESULT;
     '\n  *[_type == "post" && defined(slug.current)]\n  {"slug": slug.current}\n': ALL_POST_SLUGS_RESULT;
   }

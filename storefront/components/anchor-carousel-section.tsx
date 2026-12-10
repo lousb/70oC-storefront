@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import NextImage from "next/image";
+import { useCallback, useState, type ReactNode } from "react";
+import { useScrollPin } from "../lib/use-scroll-pin";
+import NextImage, { getImageProps } from "next/image";
 import { urlForImage } from "../sanity/utils";
 import { LinkFieldsType } from "../data/sanity/queries";
 import SanityLink from "./sanity-link";
+import { FadeImage } from "./fade-image";
 import s from "./anchor-carousel-section.module.css";
 
 // Placeholder copy shown until an editor fills in the real Sanity
@@ -28,6 +30,8 @@ export type AnchorCarouselData = {
   sectionName?: string | null;
   image1?: SanityImageField;
   image3?: SanityImageField;
+  image1Mobile?: SanityImageField;
+  image3Mobile?: SanityImageField;
   sectionIntro?: string | null;
   sectionDescription?: string | null;
   link?: LinkFieldsType | null;
@@ -46,16 +50,22 @@ export type AnchorCarouselData = {
 // All / Stories All grids (see lib/demo-tones.ts).
 export function AnchorCarouselSection({
   categoryTitle,
-  categorySlug,
+  iconSrc,
   data,
   tones,
+  isLast = false,
 }: {
   categoryTitle: string;
-  categorySlug: string;
+  /** The anchor's icon (built-in 02Icons PNG or the Studio upload). */
+  iconSrc: string;
   data: AnchorCarouselData;
   tones: [string, string];
+  /** Last anchor section: in ?scroll-pin its row comes to rest centred. */
+  isLast?: boolean;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const pin = useScrollPin();
+
 
   // Display text always uses categoryTitle (Title Case, e.g. "Pressure")
   // rather than the raw data.sectionName Sanity stores — that field is an
@@ -67,17 +77,25 @@ export function AnchorCarouselSection({
   const introText = data?.sectionIntro?.trim() || DEFAULT_INTRO;
   const descriptionText = data?.sectionDescription?.trim() || DEFAULT_DESCRIPTION;
   const link = data?.link;
-  // High-res line-art PNGs (black artwork on transparent) uploaded to
-  // public/icons/02Icons/ — replaces the old white categories/ SVGs for
-  // both the thumbnail and the larger view-2 icon.
-  const iconSrc = `/icons/02Icons/${categorySlug}.png`;
-
   // Index 1 (the intro view) is always a flat white background/thumbnail —
   // there's no image field for it in the schema.
   const images: [SanityImageField, null, SanityImageField] = [data?.image1, null, data?.image3];
+  // Optional phone-only crops for slides 1 and 3 (Studio "Image 1/3
+  // (Mobile)"); each falls back to its desktop image.
+  const mobileImages: [SanityImageField, null, SanityImageField] = [
+    data?.image1Mobile,
+    null,
+    data?.image3Mobile,
+  ];
 
   return (
-    <section className={s.section} aria-label={categoryTitle} data-snap-section>
+    <section
+      className={s.section}
+      aria-label={categoryTitle}
+      data-snap-section
+      data-scroll-pin={pin || undefined}
+      data-last={isLast || undefined}
+    >
       {/* Plain content wrapper — sections used to pin (position: sticky)
          and drift as the next one covered it, but that's been removed;
          this class now just holds layout (see .sectionViews in
@@ -107,20 +125,29 @@ export function AnchorCarouselSection({
             </div>
           );
         }
-        const src = urlForImage(image)?.width(1920).url();
+        const src = urlForImage(image)?.url();
+        const mobileSrc = urlForImage(mobileImages[i])?.url();
         const tone = i === 0 ? tones[0] : tones[1];
         return (
           <div key={i} className={s.slide} data-active={i === activeIndex}>
-            {src ? (
-              <NextImage
+            {src && mobileSrc ? (
+              <SlidePicture
                 src={src}
+                mobileSrc={mobileSrc}
+                alt={image?.alt || sectionName}
+                priority={i === 0}
+                lqip={image?.lqip}
+                mobileLqip={mobileImages[i]?.lqip}
+              />
+            ) : src || mobileSrc ? (
+              <FadeImage
+                src={(src || mobileSrc)!}
                 alt={image?.alt || sectionName}
                 fill
                 priority={i === 0}
                 sizes="100vw"
                 className={s.slideImage}
-                placeholder={image?.lqip ? "blur" : undefined}
-                blurDataURL={image?.lqip ?? undefined}
+                lqip={src ? image?.lqip : mobileImages[i]?.lqip}
               />
             ) : (
               <div className={s.slideTone} style={{ backgroundColor: tone }} />
@@ -133,6 +160,7 @@ export function AnchorCarouselSection({
           same position, crossfading with the active slide. The intro
           view (index 1) sits on the flat white background, so it gets
           dark text instead of the white text the image/tone views use. */}
+      <Track pin={pin}>
       <div className={s.textOverlay}>
         <p className={s.overlayText} data-active={activeIndex === 0}>
           {`(${sectionName})`}
@@ -182,14 +210,13 @@ export function AnchorCarouselSection({
                 aria-label={`Show view ${i + 1} of ${categoryTitle}`}
               >
                 {src ? (
-                  <NextImage
+                  <FadeImage
                     src={src}
                     alt=""
                     fill
                     sizes="60px"
                     className={s.thumbnailImage}
-                    placeholder={image?.lqip ? "blur" : undefined}
-                    blurDataURL={image?.lqip ?? undefined}
+                    lqip={image?.lqip}
                   />
                 ) : (
                   <span className={s.thumbnailTone} style={{ backgroundColor: tone }} />
@@ -219,7 +246,83 @@ export function AnchorCarouselSection({
           </div>
         )}
       </div>
+      </Track>
       </div>
     </section>
+  );
+}
+
+// Art-directed slide image: the mobile crop below 769px, desktop above,
+// in one <picture> so each device only downloads its own file.
+// Same blur-then-fade as FadeImage: the LQIP for whichever image this
+// screen size gets sits underneath until the real one has loaded.
+function SlidePicture({
+  src,
+  mobileSrc,
+  alt,
+  priority,
+  lqip,
+  mobileLqip,
+}: {
+  src: string;
+  mobileSrc: string;
+  alt: string;
+  priority: boolean;
+  lqip?: string | null;
+  mobileLqip?: string | null;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  // Catches images that finished loading (cache) before hydration.
+  const imgRef = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth) setLoaded(true);
+  }, []);
+  const common = { alt, fill: true, sizes: "100vw", priority };
+  const {
+    props: { srcSet: desktopSrcSet },
+  } = getImageProps({ ...common, src });
+  const {
+    props: { srcSet: mobileSrcSet, ...rest },
+  } = getImageProps({ ...common, src: mobileSrc });
+  return (
+    <>
+      {lqip && (
+        <span className={`fade-image__lqip ${s.desktopOnlyBlock}`} aria-hidden="true">
+          <span style={{ backgroundImage: `url(${lqip})` }} />
+        </span>
+      )}
+      {(mobileLqip || lqip) && (
+        <span className={`fade-image__lqip ${s.mobileOnlyBlock}`} aria-hidden="true">
+          <span style={{ backgroundImage: `url(${mobileLqip || lqip})` }} />
+        </span>
+      )}
+    <picture>
+      {/* Unoptimized images have no srcSet, so fall back to the file itself. */}
+      <source media="(min-width: 769px)" srcSet={desktopSrcSet || src} sizes="100vw" />
+      <source media="(max-width: 768px)" srcSet={mobileSrcSet || mobileSrc} sizes="100vw" />
+      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+      <img
+        {...rest}
+        ref={imgRef}
+        className={`fade-image ${s.slideImage}`}
+        data-loaded={loaded}
+        onLoad={() => setLoaded(true)}
+      />
+    </picture>
+    </>
+  );
+}
+
+// ?scroll-pin: the title and thumbnails share one 80px row (the
+// thumbnails' height, title centred on it) that sticks to the screen's
+// centre inside a track 20px in from the section's edges. Defined outside
+// the section so React keeps the same component between renders (no
+// remounting the thumbnails).
+function Track({ pin, children }: { pin: boolean; children: ReactNode }) {
+  return pin ? (
+    <div className={s.pinTrack}>
+      <div className={s.pinRow}>{children}</div>
+    </div>
+  ) : (
+    <>{children}</>
   );
 }

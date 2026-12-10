@@ -16,6 +16,7 @@ import {
 } from "../data/sanity/queries";
 import type { ProductAnchorMap } from "./_cart/product-anchors";
 import { getAnchors, anchorLabel } from "../lib/anchors";
+import { splitProductName } from "../lib/product-name";
 import { resolveOpenGraphImage } from "../sanity/utils";
 import { handleError } from "./client-utils";
 
@@ -33,6 +34,10 @@ import s from "./layout.module.css";
 
 import { ViewTransitions } from 'next-view-transitions'
 import LenisProvider from "../components/lenis-provider";
+import {
+  GoogleTagManager,
+  GoogleTagManagerNoScript,
+} from "../components/google-tag-manager";
 import { Suspense } from "react";
 
 // Real ABC Rom trial font file, dropped into public/fonts/. Only a
@@ -97,8 +102,16 @@ export default async function RootLayout({
 
   return (
     <ViewTransitions>
-    <html lang="en" className={abcRom.variable}>
+    <html lang="en-AU" className={abcRom.variable}>
       <body>
+        {/* Analytics: skipped in Draft Mode so editors previewing in
+            Studio don't show up in 70oC's data. */}
+        {!isDraftMode && (
+          <>
+            <GoogleTagManagerNoScript />
+            <GoogleTagManager />
+          </>
+        )}
         {/* Basic entrance animation, first visit / refresh only — see component comment. */}
         <EntranceOverlay />
         {/* Dev aid: Option/Alt + G toggles a red grid overlay to check layout against the column grid. */}
@@ -166,6 +179,14 @@ export async function Header() {
         ? String(product.categoryPosition).padStart(3, "0")
         : "",
     };
+  }
+  // Studio "Product Name" wins over the auto "Pressure 001" line: the part
+  // before " - " on the top line, the rest replaces the Shopify title.
+  for (const product of products ?? []) {
+    const name = product.productName?.trim();
+    if (!product.slug || !name) continue;
+    const { label, title } = splitProductName(name);
+    productAnchors[product.slug] = { anchor: label ?? "", index: "", title };
   }
 
   return (

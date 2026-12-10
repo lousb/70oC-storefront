@@ -9,10 +9,14 @@ export function saveCart(cart: Cart) {
   );
 }
 
-export function redirectToCheckout(cart: Cart) {
+export function redirectToCheckout(cart: Cart, note?: string) {
   const checkoutParams = cart.lines.map((item) => {
     return item.merchandise.id.split("/").at(-1) + ":" + item.quantity;
   });
-  const cartPermalink = `${cart.checkoutUrl}${checkoutParams}`;
+  // "Additional comments" travel as the order note (cart permalink
+  // ?note=), shown on the order in Shopify admin.
+  const trimmed = note?.trim();
+  const query = trimmed ? `?note=${encodeURIComponent(trimmed)}` : "";
+  const cartPermalink = `${cart.checkoutUrl}${checkoutParams}${query}`;
   redirect(cartPermalink);
 }

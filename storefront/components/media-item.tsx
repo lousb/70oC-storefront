@@ -1,6 +1,6 @@
 "use client";
 
-import NextImage from "next/image";
+import { FadeImage } from "./fade-image";
 import MuxPlayer from "@mux/mux-player-react";
 import { urlForImage } from "../sanity/utils";
 
@@ -68,19 +68,17 @@ export function MediaItem({
   if (mediaType === "image" && image) {
     const src = urlForImage(image)?.url();
     if (!src) return null;
-    // Sanity generates a tiny blurred placeholder (LQIP) for every
-    // uploaded image automatically - feed it straight to next/image's
-    // built-in blur-up so images don't just pop in empty while loading.
+    // Sanity's blurred LQIP shows underneath while the image loads, then
+    // the image fades in over it (components/fade-image.tsx).
     return (
-      <NextImage
+      <FadeImage
         src={src}
         fill
         alt={image.alt || alt}
         style={{ objectFit: "cover" }}
         sizes={sizes}
         priority={priority}
-        placeholder={image.lqip ? "blur" : undefined}
-        blurDataURL={image.lqip ?? undefined}
+        lqip={image.lqip}
       />
     );
   }

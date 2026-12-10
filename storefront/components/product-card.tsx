@@ -1,4 +1,4 @@
-import NextImage from "next/image";
+import { FadeImage } from "./fade-image";
 import { Link } from "next-view-transitions";
 import Price from "./price";
 import s from "./product-card.module.css";
@@ -6,16 +6,25 @@ import s from "./product-card.module.css";
 export type ListedProduct = {
   id: string;
   slug: string;
+  /** Studio "Product Name" - when set, the whole caption. */
+  name: string | null;
   index: string;
+  /** Anchor display name, for the anchor filter. */
+  anchor: string | null;
+  /** Caption's anchor text (empty when `name` replaces the caption). */
   category: string;
+  /** Product Category title, for the category filter. */
+  productCategory: string | null;
   title: string;
   price: number | null;
   imageUrl?: string | null;
-  // Hover state: the product's anchor's Home section Image 1, with that
-  // anchor's slim line-art icon (public/icons/02Icons/<slug>.png, same as
-  // the Home and product pages) on top, inverted to white.
+  imageLqip?: string | null;
+  // Hover state: the product's own Studio "Hover Image" (falls back to its
+  // anchor's Home Image 1), with the product's "Hover Icon" on top,
+  // inverted to white. No icon is shown when that field is empty.
   hoverImageUrl?: string | null;
-  iconSlug?: string | null;
+  hoverLqip?: string | null;
+  hoverIconUrl?: string | null;
   // Fallback tonal color, used only when the product has no gallery image
   // yet in Studio and no Shopify featured image either — same palette the
   // Home/Stories placeholders use, so an incomplete product still looks
@@ -28,12 +37,15 @@ export function ProductCard({ product }: { product: ListedProduct }) {
     <Link href={`/products/${product.slug}`} className={s.card}>
       <div className={s.cover}>
         {product.imageUrl ? (
-          <NextImage
+          <FadeImage
             src={product.imageUrl}
             fill
             alt={`Image for product: ${product.title}`}
             style={{ objectFit: "cover" }}
-            sizes="(min-width: 768px) 25vw, 50vw"
+            // Largest a card gets: 2 columns (View 1) on desktop, full
+            // width on mobile.
+            sizes="(max-width: 768px) 100vw, 50vw"
+            lqip={product.imageLqip}
           />
         ) : (
           <div
@@ -43,17 +55,18 @@ export function ProductCard({ product }: { product: ListedProduct }) {
         )}
         {product.hoverImageUrl && (
           <div className={s.hover} aria-hidden="true">
-            <NextImage
+            <FadeImage
               src={product.hoverImageUrl}
               fill
               alt=""
               style={{ objectFit: "cover" }}
-              sizes="(min-width: 768px) 25vw, 50vw"
+              sizes="(max-width: 768px) 100vw, 50vw"
+              lqip={product.hoverLqip}
             />
-            {product.iconSlug && (
+            {product.hoverIconUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={`/icons/02Icons/${product.iconSlug}.png`}
+                src={product.hoverIconUrl}
                 alt=""
                 className={s.hoverIcon}
               />
@@ -62,18 +75,19 @@ export function ProductCard({ product }: { product: ListedProduct }) {
         )}
       </div>
       <div className={s.caption}>
-        {/* "001  Category  Title": index, anchor, then title - the same
-            two non-breaking spaces as the gap between each. */}
         <div className={s.captionLeft}>
-          {product.index && (
-            <>
-              <span className={s.index}>{product.index}</span>
-              {"\u00a0\u00a0"}
-            </>
-          )}
-          <span className={s.category}>{product.category}</span>
-          {"\u00a0\u00a0"}
-          <span className={s.title}>{product.title}</span>
+          {/* Studio "Product Name" when set, otherwise the same
+              "Pressure 001 - Title" shape built from anchor, auto number
+              and Shopify title. */}
+          <span className={s.title}>
+            {product.name ||
+              [
+                [product.category, product.index].filter(Boolean).join(" "),
+                product.title,
+              ]
+                .filter(Boolean)
+                .join(" - ")}
+          </span>
         </div>
         {product.price != null && (
           <span className={s.price}>

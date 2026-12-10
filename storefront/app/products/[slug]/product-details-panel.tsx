@@ -8,16 +8,21 @@ import type { Product } from "../../../shopify/types";
 import { Accordion, type AccordionEntry } from "./accordion";
 import { ReviewsPanel } from "./reviews-panel";
 import { type ReviewsData, ratingSummary } from "./reviews-data";
+import type { AnchorIcon } from "../../../lib/anchor-icons";
 import s from "./page.module.css";
 
 // A related product as shown in the small icon row below Add To Cart:
-// already stega-cleaned by page.tsx, iconSlug is the lowercased category
-// (matches public/icons/categories/<slug>.svg).
+// already stega-cleaned by page.tsx, icon is its anchor's icon.
 export type RelatedProductIcon = {
   slug: string;
   title: string | null;
-  iconSlug: string;
+  icon: AnchorIcon;
 };
+
+// .smallIcon inverts the built-in white badges to black for the light
+// panel. Uploaded icons are already black, so they skip that.
+const badgeStyle = (icon: AnchorIcon) =>
+  icon.badgeIsBlack ? { filter: "none" } : undefined;
 
 export function ProductDetailsPanel({
   category,
@@ -27,7 +32,7 @@ export function ProductDetailsPanel({
   priceCurrencyCode,
   descriptionNode,
   accordionItems,
-  categoryIconSlug,
+  categoryIcon,
   relatedProducts = [],
   product,
   reviews,
@@ -39,7 +44,7 @@ export function ProductDetailsPanel({
   priceCurrencyCode: string;
   descriptionNode: ReactNode;
   accordionItems: AccordionEntry[];
-  categoryIconSlug?: string | null;
+  categoryIcon?: AnchorIcon | null;
   relatedProducts?: RelatedProductIcon[];
   product: Product;
   reviews: ReviewsData;
@@ -111,16 +116,17 @@ export function ProductDetailsPanel({
   // 25%, each linking to that product. Rendered twice: above the
   // accordion on desktop, below it on mobile (each copy hidden on the
   // other breakpoint via CSS, same pattern as .mobileCartBar).
-  const hasIcons = !!categoryIconSlug || relatedProducts.length > 0;
+  const hasIcons = !!categoryIcon || relatedProducts.length > 0;
   const renderIconRow = (placementClass: string) => (
     <div className={`${s.iconRow} ${placementClass}`}>
-      {categoryIconSlug && (
+      {categoryIcon && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={`/icons/categories/${categoryIconSlug}.svg`}
+          src={categoryIcon.badgeSrc}
           alt=""
           aria-hidden="true"
           className={s.smallIcon}
+          style={badgeStyle(categoryIcon)}
         />
       )}
       {relatedProducts.map((related) => (
@@ -132,9 +138,10 @@ export function ProductDetailsPanel({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/icons/categories/${related.iconSlug}.svg`}
+            src={related.icon.badgeSrc}
             alt=""
             className={s.smallIcon}
+            style={badgeStyle(related.icon)}
           />
         </Link>
       ))}

@@ -43,3 +43,33 @@
   opacity: 0.5;
   cursor: default;
 }
+
+
+/* Mobile footer (Set-Up-Components/Footer/Updated Design/Footer.pdf):
+   28px from the label to the description, description lines 16px apart,
+   input 12px under it, all full white; rule 1px, 4.8px under the input
+   line. */
+@media (max-width: 768px) {
+  .newsletter {
+    gap: calc(28px - 1.35em);
+  }
+
+  .description {
+    opacity: 1;
+    line-height: 16px;
+  }
+
+  .form {
+    padding-bottom: 4.8px;
+  }
+
+  .input {
+    padding: 0;
+    height: 1.35em;
+    line-height: 1.35;
+  }
+
+  .input::placeholder {
+    opacity: 1;
+  }
+}

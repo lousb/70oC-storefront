@@ -19,9 +19,14 @@
    stacked images — see .galleryStack). Pushed to the right via
    margin-left: auto, and never shrunk by the flex row. */
 .galleryColumn {
-  width: 50vw;
+  /* Starts exactly at 50vw (where .panelBackground stops) and runs to the
+     right edge of the visible page. Plain 50vw used to overlap the white
+     panel by the scrollbar's width on desktops with a visible scrollbar,
+     which showed as a white strip cut into the image under the floating
+     icon. */
+  width: calc(100% + 2 * var(--grid-margin) - 50vw);
   margin-left: auto;
-  margin-right: -20px;
+  margin-right: calc(-1 * var(--grid-margin));
   flex-shrink: 0;
   /* DOM order is now gallery-first (see product-section.tsx, for mobile's
      benefit) — order: 2 puts it back on the right on desktop, where .page

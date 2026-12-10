@@ -68,6 +68,7 @@ const linkFields = /* groq */ `
     linkType == 'href' => href,
     linkType == 'home' => '/',
     linkType == 'plp' => '/products',
+    linkType == 'productCategory' => '/products?category=' + productCategory->title,
     linkType == 'page' => '/' + page->slug.current,
     linkType == 'product' => '/products/' + product->store.slug.current,
     linkType == 'collection' => '/collections/' + collection->store.slug.current,
@@ -76,7 +77,8 @@ const linkFields = /* groq */ `
       label.length > 0 => label,
       linkType == 'home' => 'Home',
       linkType == 'plp' => 'All Products',
-      linkType == 'page' => page->name,
+      linkType == 'productCategory' => productCategory->title,
+      linkType == 'page' => coalesce(page->name, page->title),
       linkType == 'product' => product->store.title,
       linkType == 'collection' => collection->store.title,
       "Link"
@@ -87,7 +89,15 @@ const linkFields = /* groq */ `
 export type LinkFieldsType = {
   _type: "link";
   _key: string;
-  linkType: "collection" | "home" | "href" | "none" | "page" | "plp" | "product";
+  linkType:
+    | "collection"
+    | "home"
+    | "href"
+    | "none"
+    | "page"
+    | "plp"
+    | "product"
+    | "productCategory";
   // "none" (the new "No Link" choice) has no matching case in linkFields'
   // url select() below, so it resolves to null same as this type already
   // allowed for - no consumer needs to change to treat it as "no link".
@@ -100,15 +110,20 @@ const homeSectionFields = /* groq */ `
   sectionName,
   anchorName,
   icon,
+  "iconUrl": anchorIcon->image.asset->url,
   "image1": image1{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip},
   "image3": image3{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip},
+  "image1Mobile": image1Mobile{asset, crop, hotspot, "lqip": asset->metadata.lqip},
+  "image3Mobile": image3Mobile{asset, crop, hotspot, "lqip": asset->metadata.lqip},
   sectionIntro,
   sectionDescription,
   "link": link{${linkFields}}
 `;
 
+// The Site Settings singleton ("settings"); if stray extra settings
+// documents exist, the singleton wins, then the most recently edited.
 export const SETTINGS_QUERY = defineQuery(`
-  *[_type == "settings"][0]{
+  coalesce(*[_id == "settings"][0], *[_type == "settings"] | order(_updatedAt desc)[0]){
     _type,
     _id,
     _updatedAt,
@@ -153,10 +168,10 @@ export const HOME_QUERY = defineQuery(`
   }
 `);
 
-// Editable name + icon for the 6 anchors, keyed by their permanent
+// Editable name + icon (Anchor Icon document) for the 6 anchors, keyed by their permanent
 // section ID (sectionName, e.g. "PRESSURE"), in the editor's Home order.
 export const ANCHOR_NAMES_QUERY = defineQuery(`
-  *[_type == 'home'][0].sections[]{sectionName, anchorName, icon}
+  *[_type == 'home'][0].sections[]{sectionName, anchorName, icon, "iconUrl": anchorIcon->image.asset->url}
 `);
 
 export const SHOP_QUERY = defineQuery(`
@@ -227,8 +242,13 @@ export const ALL_PRODUCTS_QUERY = defineQuery(`
   *[_type == "product" && defined(store.slug.current) && !store.isDeleted && store.status == "active"] | order(store.title asc) {
     _id,
     "title": store.title,
+    productName,
     "slug": store.slug.current,
     category,
+    "productCategory": productCategory->title,
+    "hoverImage": hoverImage{asset, crop, hotspot, "lqip": asset->metadata.lqip},
+    "imageLqip": gallery[0].media.image.asset->metadata.lqip,
+    "hoverIconUrl": anchorIcon->image.asset->url,
     // Same within-category numbering as PRODUCT_QUERY's categoryPosition
     // (oldest first), so cards and the product page show the same "001".
     "categoryPosition": select(
@@ -244,6 +264,11 @@ export const ALL_PRODUCTS_QUERY = defineQuery(`
     "price": store.priceRange.minVariantPrice,
     "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),
   }
+`);
+
+// Shop page's Product Category filter, in the editor's order.
+export const PRODUCT_CATEGORIES_QUERY = defineQuery(`
+  *[_type == "productCategory" && defined(title)] | order(coalesce(order, 9999) asc, title asc).title
 `);
 
 export const MORE_PRODUCTS_QUERY = defineQuery(`
@@ -267,6 +292,7 @@ export const ALL_REVIEWS_QUERY = defineQuery(`
     hairType,
     heatType,
     "productTitle": product->store.title,
+    "productName": product->productName,
     "variantTitle": variant->store.title,
     "category": product->category,
     "categoryPosition": select(
@@ -291,7 +317,9 @@ export const PRODUCT_QUERY = defineQuery(`
     overwriteDefaultInformationFields,
     "defaultProductInformation": *[ _type == 'settings'][0].defaultProductInformation,
     productInformation,
+    productName,
     category,
+    "hoverIconUrl": anchorIcon->image.asset->url,
     // "Pressure 001": this product's 1-based position within its own
     // category, oldest first (by creation date in Sanity, i.e. when it
     // first synced from Shopify). Products deleted in Shopify don't count.
@@ -344,6 +372,7 @@ export const PRODUCT_METADATA_QUERY = defineQuery(`
   *[_type == "product" && store.slug.current == $slug] [0] {
     _type,
     _id,
+    productName,
     store
   }
 `);
@@ -356,6 +385,25 @@ export const ALL_PRODUCT_PAGES_SLUGS = defineQuery(`
 export const ALL_COLLECTION_PAGES_SLUGS = defineQuery(`
   *[_type == "collection" && defined(store.slug.current)]
   {"slug": store.slug.current}
+`);
+
+// Legal / information pages (Privacy Policy etc), served at /<slug>.
+export const LEGAL_PAGE_QUERY = defineQuery(`
+  *[_type == "legalPage" && slug.current == $slug][0]{
+    _id,
+    _type,
+    title,
+    "slug": slug.current,
+    lastUpdated,
+    intro,
+    sections[]{ _key, heading, body },
+    pageSeo{${pageSeoFields}}
+  }
+`);
+
+export const ALL_LEGAL_PAGE_SLUGS = defineQuery(`
+  *[_type == "legalPage" && defined(slug.current)]
+  {"slug": slug.current}
 `);
 
 export const ALL_PAGES_SLUGS = defineQuery(`

@@ -1,0 +1,166 @@
+/*
+  Legal / information page (Privacy Policy etc), built against
+  Set-Up-Components/Privacy: desktop 1920 (Information.pdf) and mobile
+  360 ([MOBILE] Individual Article Page.pdf).
+
+  Grid: the site's universal tokens (globals.css); <main> supplies the
+  20px margin, so .page only sets the tracks.
+    desktop: intro cols 6-13, number col 6, section body cols 7-13
+    mobile:  intro full width, number cols 1-2, section body cols 3-8
+
+  Type follows the story page's scale (story-article.module.css), which
+  maps the 1920 artboard's 16px body to the site's 14px:
+    title    serif  desktop 40/46 · mobile 32/37
+    updated  sans   12/16
+    intro    serif  desktop 24/28 · mobile 20/23
+    body     sans   desktop 14/18 · mobile 12/16 (headings, bullets)
+    serif    serif  same size, 14px lines on mobile (lead-ins, subheads)
+
+  Spacing (line box to line box, measured from the PDFs):
+    title -> updated 11px · updated -> intro 108px desktop / 142px mobile
+    intro -> first section 30 / 32px · section -> section 30 / 32px
+    heading -> body, and between body blocks: 10px desktop / 12px mobile
+    bullets: text indented 18px, dot at 12px
+*/
+
+.page {
+  --legal-serif: "Times New Roman", Times, serif;
+  --legal-lh: 16px;
+  --legal-block-gap: 12px;
+  --legal-section-gap: 32px;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  padding-top: 186px;
+  padding-bottom: 76px;
+  color: var(--color-text, #000);
+  font-size: var(--font-size);
+  line-height: var(--legal-lh);
+}
+
+.header {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--legal-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 37px;
+  letter-spacing: 0;
+}
+
+.updated {
+  margin: 11px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.intro {
+  grid-column: 1 / -1;
+  margin: 142px 0 0;
+  font-family: var(--legal-serif);
+  font-size: 20px;
+  line-height: 23px;
+}
+
+.section {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  margin-top: var(--legal-section-gap);
+}
+
+.number {
+  grid-column: 1 / span 2;
+  margin: 0;
+  font-family: var(--legal-serif);
+}
+
+.sectionBody {
+  grid-column: 3 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--legal-block-gap);
+}
+
+.heading,
+.text {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: var(--legal-lh);
+}
+
+.serif,
+.subheading {
+  margin: 0;
+  font-family: var(--legal-serif);
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 14px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.list li::before {
+  content: "\2022";
+  position: absolute;
+  left: 12px;
+}
+
+.sectionBody a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 769px) {
+  .page {
+    --legal-lh: 18px;
+    --legal-block-gap: 10px;
+    --legal-section-gap: 30px;
+    padding-top: 122px;
+    padding-bottom: 200px;
+  }
+
+  .title {
+    font-size: 40px;
+    line-height: 46px;
+  }
+
+  .intro {
+    grid-column: 6 / span 8;
+    margin-top: 108px;
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .section:first-of-type {
+    margin-top: 30px;
+  }
+
+  .number {
+    grid-column: 6;
+  }
+
+  .sectionBody {
+    grid-column: 7 / span 7;
+  }
+
+  .serif,
+  .subheading {
+    line-height: var(--legal-lh);
+  }
+}

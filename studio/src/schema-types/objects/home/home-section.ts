@@ -1,6 +1,5 @@
 import { defineField, defineType } from "sanity";
 import { HOME_CATEGORIES } from "../../../constants";
-import { AnchorIconInput } from "../../../components/inputs/anchor-icon-input";
 
 /**
  * Shared shape for each of the 6 fixed Home sections (Pressure, Flow, Momentum,
@@ -25,6 +24,13 @@ export const homeSection = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: "image1Mobile",
+      title: "Image 1 (Mobile)",
+      type: "image",
+      options: { hotspot: true },
+      description: "Optional. Slide 1 on phones. Leave empty to use Image 1.",
+    }),
+    defineField({
       name: "anchorName",
       title: "Anchor Name",
       type: "string",
@@ -33,13 +39,21 @@ export const homeSection = defineType({
       validation: (Rule) => Rule.max(40),
     }),
     defineField({
-      name: "icon",
+      name: "anchorIcon",
       title: "Icon",
-      type: "string",
+      type: "reference",
+      to: [{ type: "anchorIcon" }],
       description:
-        "Which icon this anchor uses across the site. Each icon can only be used once. Products and stories in this anchor keep their tag when you switch icons.",
+        "Which symbol this anchor uses everywhere on the site. Rename it or replace the artwork under Anchors. Each icon can only be used by one anchor.",
+    }),
+    defineField({
+      // Legacy built-in artwork (storefront/public/icons). Only used if
+      // no Icon is picked above, so nothing breaks before migration.
+      name: "icon",
+      title: "Built-in Icon (legacy)",
+      type: "string",
       options: { list: HOME_CATEGORIES, layout: "dropdown" },
-      components: { input: AnchorIconInput },
+      hidden: true,
     }),
     defineField({
       // Internal, permanent ID for this section. Products/stories store it
@@ -65,6 +79,13 @@ export const homeSection = defineType({
       description: "Slide 3 — shown with the Section Description.",
     }),
     defineField({
+      name: "image3Mobile",
+      title: "Image 3 (Mobile)",
+      type: "image",
+      options: { hotspot: true },
+      description: "Optional. Slide 3 on phones. Leave empty to use Image 3.",
+    }),
+    defineField({
       name: "sectionDescription",
       title: "Section Description",
       type: "text",
@@ -82,16 +103,18 @@ export const homeSection = defineType({
     select: {
       sectionName: "sectionName",
       anchorName: "anchorName",
-      icon: "icon",
+      iconName: "anchorIcon.name",
+      iconImage: "anchorIcon.image",
       media: "image1",
     },
-    prepare({ sectionName, anchorName, icon, media }) {
+    prepare({ sectionName, anchorName, iconName, iconImage, media }) {
       // Studio-display only — reformats the stored upper-case code (e.g.
       // "PRESSURE") to Title Case ("Pressure"). The stored value itself
       // stays upper-case; nothing downstream that matches against it changes.
       const tc = (v?: string) => (v ? v.charAt(0) + v.slice(1).toLowerCase() : "");
       const title = anchorName?.trim() || tc(sectionName) || "Untitled";
-      return { title, subtitle: `Icon: ${tc(icon || sectionName)}`, media };
+      const subtitle = iconName ? `Icon: ${iconName}` : "Icon: not set";
+      return { title, subtitle, media: iconImage ?? media };
     },
   },
 });

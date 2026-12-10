@@ -32,11 +32,11 @@ gsap.registerPlugin(ScrollTrigger);
 export function ProductSection({
   gallery,
   details,
-  categoryIconSlug,
+  floatingIconSrc,
 }: {
   gallery: ReactNode;
   details: ReactNode;
-  categoryIconSlug?: string | null;
+  floatingIconSrc?: string | null;
 }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const detailsRef = useRef<HTMLDivElement>(null);
@@ -178,8 +178,8 @@ export function ProductSection({
       <div ref={detailsRef} className={s.productDetails}>
         {details}
       </div>
-      {categoryIconSlug && (
-        <FloatingCategoryIcon ref={iconBoxRef} slug={categoryIconSlug} />
+      {floatingIconSrc && (
+        <FloatingCategoryIcon ref={iconBoxRef} src={floatingIconSrc} />
       )}
     </div>
   );

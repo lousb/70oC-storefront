@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import s from "./footer.module.css";
+import { builtInIcon, type AnchorIcon } from "../lib/anchor-icons";
 import type { AnchorItem } from "../lib/anchors";
 
 // Mirrors HOME_CATEGORIES in studio/src/constants.ts — see footer.tsx for
@@ -31,7 +32,10 @@ export default function FooterIconRow({
 }) {
   const icons = items?.length
     ? items.map((a) => ({ title: a.label, slug: a.key.toLowerCase(), icon: a.icon }))
-    : CATEGORY_ICONS.map((c) => ({ ...c, icon: c.slug }));
+    : CATEGORY_ICONS.map((c): { title: string; slug: string; icon: AnchorIcon } => ({
+        ...c,
+        icon: builtInIcon(c.slug),
+      }));
   const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
 
@@ -68,10 +72,13 @@ export default function FooterIconRow({
           style={{ transitionDelay: `${i * 80}ms` }}
         >
           <img
-            src={`/icons/categories/${category.icon}.svg`}
+            src={category.icon.badgeSrc}
             alt=""
             width={40}
             height={40}
+            // Uploaded icons are black line art - flip to white on the
+            // black footer, like the built-in white badges.
+            style={category.icon.badgeIsBlack ? { filter: "invert(1)" } : undefined}
           />
         </a>
       ))}

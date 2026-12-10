@@ -4,6 +4,7 @@ import { Footer } from "../components/footer";
 import { pickRandomTones } from "../lib/demo-tones";
 import { sanityFetch } from "../data/sanity/";
 import { HOME_QUERY } from "../data/sanity/queries";
+import { getAnchors, anchorIcon } from "../lib/anchors";
 
 // Mirrors HOME_CATEGORIES in studio/src/constants.ts — see
 // components/footer-icon-row.tsx for why this list is duplicated here
@@ -25,11 +26,14 @@ const HOME_ANCHORS = [
 ] as const;
 
 export default async function Page() {
-  const { data: home } = await sanityFetch({
-    query: HOME_QUERY,
-    // Metadata should never contain stega
-    stega: false,
-  });
+  const [{ data: home }, anchors] = await Promise.all([
+    sanityFetch({
+      query: HOME_QUERY,
+      // Metadata should never contain stega
+      stega: false,
+    }),
+    getAnchors(),
+  ]);
 
   // Same approach as the Shop All / Stories All demo pages: this renders
   // the 6 anchor sections unconditionally with placeholder content/tones,
@@ -44,13 +48,13 @@ export default async function Page() {
     : HOME_ANCHORS.map(({ title }) => ({ sectionName: title.toUpperCase() }));
 
   return (
-    <div>
+    <div data-home-page>
       {/* Renders nothing itself — just wires up section-boundary scroll
           snapping (each AnchorCarouselSection + the Footer below carry
           data-snap-section) for as long as this page is mounted. */}
       <HomeScrollSnap />
 
-      {sections.map((section) => {
+      {sections.map((section, index) => {
         // sectionName is locked in Studio to one of HOME_ANCHORS' own 6
         // values, so this should always find a match — the fallback to
         // HOME_ANCHORS[0] only guards against a not-yet-published/stale
@@ -67,15 +71,14 @@ export default async function Page() {
               (section as { anchorName?: string | null }).anchorName?.trim() ||
               anchor.title
             }
-            categorySlug={(
-              (section as { icon?: string | null }).icon || anchor.slug
-            ).toLowerCase()}
+            iconSrc={anchorIcon(anchors, anchor.title.toUpperCase())!.src}
             // Same _key: string vs null looseness footer.tsx already lives
             // with when passing this query result's link field along.
             data={section as any}
             // Only 2 tones needed now — the middle/intro view is always a
             // flat white background/icon tile, not an image or tone.
             tones={pickRandomTones(2) as [string, string]}
+            isLast={index === sections.length - 1}
           />
         );
       })}
