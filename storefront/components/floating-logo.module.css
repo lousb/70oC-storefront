@@ -35,12 +35,13 @@
 /* Product page, mobile only: no logo (too much type on the page). It
    comes back while the Menu or Cart takeover is open. The splash's
    decorative copy (data-decorative) is unaffected. */
-@media (max-width: 768px) {
+/* Replaced by the masked version below (Dec 2026). */
+/* @media (max-width: 768px) {
   :global(body:has([data-mobile-cart-bar]):not(:has([aria-modal="true"])))
     .layer:not([data-decorative]) {
     display: none;
   }
-}
+} */
 
 @media (max-width: 768px) {
   .layer {
@@ -209,4 +210,32 @@
 
 :global(html[data-entered]) .layer:not([data-decorative]) {
   opacity: 1;
+}
+
+/* Product page, mobile: the logo is hidden, and masks in and out with
+   the Menu / Cart takeover, its edge travelling with the panel's edge
+   (same direction, duration and easing: Menu from the left,
+   header-content.module.css; Cart from the right, cart.module.css). */
+@media (max-width: 768px) {
+  :global(body:has([data-mobile-cart-bar])) .layer:not([data-decorative]) {
+    clip-path: inset(0 100% 0 0);
+    transition:
+      opacity 0.9s ease 0.3s,
+      clip-path 0.6s cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  /* Cart involved (open or sliding out): hide towards the right. */
+  :global(body:has([data-mobile-cart-bar]):has([data-cart-drawer])) .layer:not([data-decorative]) {
+    clip-path: inset(0 0 0 100%);
+  }
+
+  :global(body:has([data-mobile-cart-bar]):has([aria-label="Main menu"][data-state="open"]))
+    .layer:not([data-decorative]),
+  :global(body:has([data-mobile-cart-bar]):has([data-cart-drawer][data-state="open"]))
+    .layer:not([data-decorative]) {
+    clip-path: inset(0);
+    transition:
+      opacity 0.9s ease 0.3s,
+      clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  }
 }
