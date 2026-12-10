@@ -13,7 +13,9 @@ import { capturePage } from "./page-capture";
 import { FogControls } from "./fog-controls";
 import { BRUSH, QUALITY, SCROLL, STEAM, TIMING, defaultPreset, loadPreset, savePreset, type FogPreset } from "./fog-presets";
 
-const STORAGE_KEY = "70oc-fog-hover-site";
+// Bump the version when the defaults change, so old saved settings
+// don't override them.
+const STORAGE_KEY = "70oc-fog-hover-site-v2";
 const Z_INDEX = 450;
 const siteDefaults = () => defaultPreset(false);
 

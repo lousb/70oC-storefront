@@ -2,7 +2,7 @@
 
 import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useCart } from "../app/_cart/cart-context";
 import { LocalCart } from "../app/_cart/local-cart";
@@ -108,7 +108,50 @@ function useSydneyTemperature() {
     };
   }, []);
 
-  return temp;
+  return useWarmUp(temp);
+}
+
+// A little warm-up after Continue on the splash: the reading shows 3
+// under, then ticks up one degree at a time to the real value (-3, -2,
+// -1, actual). If the site's already been entered (later page loads),
+// it just shows the real value.
+const WARM_UP_FROM = 3; // degrees under to start
+const WARM_UP_STEP_MS = 380; // between ticks
+const WARM_UP_DELAY_MS = 500; // after Continue, before the first tick
+
+function useWarmUp(temp: number | null) {
+  const [offset, setOffset] = useState(WARM_UP_FROM);
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const timers: number[] = [];
+    const run = () => {
+      if (startedRef.current) return;
+      startedRef.current = true;
+      for (let i = 1; i <= WARM_UP_FROM; i++) {
+        timers.push(
+          window.setTimeout(
+            () => setOffset(WARM_UP_FROM - i),
+            WARM_UP_DELAY_MS + (i - 1) * WARM_UP_STEP_MS,
+          ),
+        );
+      }
+    };
+    if (root.hasAttribute("data-entered") && !startedRef.current) {
+      // Already in (navigated here after the splash): no warm-up.
+      startedRef.current = true;
+      setOffset(0);
+      return;
+    }
+    window.addEventListener("70oc:entered", run);
+    return () => {
+      window.removeEventListener("70oc:entered", run);
+      timers.forEach(clearTimeout);
+    };
+  }, []);
+
+  return temp === null ? null : temp - offset;
 }
 
 function DesktopNav() {

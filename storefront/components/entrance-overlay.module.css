@@ -17,6 +17,10 @@
   opacity: 1;
   /* Blocks the site underneath until "Enter Site" is clicked. */
   pointer-events: auto;
+  /* Finger swipes draw the image trail (splash-trail.tsx) instead of
+     scrolling/zooming, so the browser keeps sending every move. Taps
+     (Continue) still work. */
+  touch-action: none;
   transition: opacity var(--splash-bg-fade) ease;
 }
 
@@ -72,26 +76,27 @@
   }
 }
 
-/* Each word rises and fades in on its own; its delay is set inline. */
-.word {
-  display: inline-block;
+/* Each typed line fades and un-blurs in as one piece; its delay (for 2+
+   lines) is set inline. Inline (not inline-block) so a long line still
+   wraps naturally. */
+.line {
   opacity: 0;
-  transform: translateY(var(--splash-rise));
+  filter: blur(var(--splash-blur));
   transition:
-    opacity var(--splash-word) ease,
-    transform var(--splash-word) ease;
-  will-change: opacity, transform;
+    opacity var(--splash-reveal) ease,
+    filter var(--splash-reveal) ease;
+  will-change: opacity, filter;
 }
 
-.text[data-revealed="true"] .word {
+.text[data-revealed="true"] .line {
   opacity: 1;
-  transform: translateY(0);
+  filter: blur(0);
 }
 
 /* Copy of the floating 70oC mark, in its exact homepage position. */
 .logo {
   opacity: 0;
-  transition: opacity var(--splash-word) ease;
+  transition: opacity var(--splash-reveal) ease;
   pointer-events: none;
 }
 
@@ -124,15 +129,17 @@
   text-underline-offset: 0.25em;
   cursor: pointer;
   opacity: 0;
-  transform: translate(-50%, calc(50% + var(--splash-rise)));
+  filter: blur(var(--splash-blur));
+  transform: translate(-50%, 50%);
   pointer-events: none;
   transition:
-    opacity var(--splash-word) ease,
-    transform var(--splash-word) ease;
+    opacity var(--splash-reveal) ease,
+    filter var(--splash-reveal) ease;
 }
 
 .enter[data-revealed="true"] {
   opacity: 1;
+  filter: blur(0);
   transform: translate(-50%, 50%);
   pointer-events: auto;
 }

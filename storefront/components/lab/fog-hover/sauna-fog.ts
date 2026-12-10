@@ -82,11 +82,12 @@ export type FogConfig = {
   scrollFadeSeconds: number;
 };
 
+// Lou's preset, 10 Dec 2026.
 export const DEFAULT_FOG_CONFIG: FogConfig = {
-  idleMs: 5000,
+  idleMs: 20000,
   wipeMs: 2000,
   movingGraceMs: 200,
-  fogInSeconds: 4,
+  fogInSeconds: 15,
   clearSeconds: 0.6,
   brushSize: 0.1,
   brushGrowth: 3.5,
@@ -100,10 +101,10 @@ export const DEFAULT_FOG_CONFIG: FogConfig = {
   wispStrength: 0.65,
   curlStrength: 0.25,
   steamScale: 0.9,
-  steamSpeed: 0.12,
+  steamSpeed: 0.025,
   breathe: 0.15,
   maxSteam: 0.92,
-  steamColor: "#f2f5fa",
+  steamColor: "#bfbfbf",
   whiteBackground: false,
   renderScale: 1,
   simScale: 0.25,

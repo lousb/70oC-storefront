@@ -1330,3 +1330,30 @@
     height: var(--mobile-cart-btn-h);
   }
 }
+
+/* ---- 2 or 3 hover icons, desktop (Dec 2026) ----
+   The stack runs the full height between the floating logo's "7" (bottom)
+   and "OC" (top), with a 2rem breath either side, instead of squeezing
+   into the single-icon square. --logo-edge = the logo's own inset (20px
+   + 2rem) + glyph height (floating-logo.module.css .icon) + the 2rem
+   breath. Each icon is a 1/n slice with 10% gaps (floating-category-
+   icon.tsx), so the box is as wide as one icon is tall. The track's
+   bottom inset matches the box's top offset, so it still docks exactly
+   when the product pin releases. */
+@media (min-width: 769px) {
+  .floatingIconTrack:not([data-count="1"]) {
+    --logo-edge: calc(20px + 2rem + min(4vw, 33px) + 2rem);
+    --stack-h: calc(100vh - 2 * var(--logo-edge));
+    bottom: var(--logo-edge);
+  }
+
+  .floatingIconTrack:not([data-count="1"]) .floatingIconBox {
+    top: var(--logo-edge);
+    margin-top: var(--logo-edge);
+    height: var(--stack-h);
+    width: calc(
+      var(--stack-h) * (1 - 0.1 * (var(--icon-count) - 1)) / var(--icon-count)
+    );
+    aspect-ratio: auto;
+  }
+}

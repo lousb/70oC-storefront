@@ -59,7 +59,13 @@ export const FloatingCategoryIcon = forwardRef<HTMLDivElement, { srcs: string[] 
     }, [icons.length]);
 
     return (
-      <div ref={ref} className={s.floatingIconTrack} aria-hidden="true">
+      <div
+        ref={ref}
+        className={s.floatingIconTrack}
+        data-count={icons.length}
+        style={{ ["--icon-count" as string]: icons.length }}
+        aria-hidden="true"
+      >
         <div className={s.floatingIconBox}>
           {/* Every icon uses the same absolutely positioned .floatingIcon
               img as the single-icon case (the stacked flex version showed a

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ImageBlock } from "./image-block";
 import { ProductBlock } from "./product-block";
-import { renderTextLines, splitTextLines } from "../utils/text-lines";
+import { splitTextLines } from "../utils/text-lines";
 
 type DesktopColumnOption = 3 | 4 | 8;
 type MobileColumnOption = 1 | 2;
@@ -95,15 +95,16 @@ export function ShopGrid({
       return () => clearTimeout(t);
     }
 
-    let wordIndex = 0;
+    // Lines fade and un-blur in one after another (no word by word).
+    let lineIndex = 0;
     const interval = setInterval(() => {
-      wordIndex += 1;
-      setVisibleWords(wordIndex);
-      if (wordIndex >= wordCount) {
+      lineIndex += 1;
+      setVisibleWords(lineIndex);
+      if (lineIndex >= descriptionLines.length) {
         clearInterval(interval);
-        setTimeout(() => setGridReady(true), 200);
+        setTimeout(() => setGridReady(true), 600);
       }
-    }, 80);
+    }, 250);
 
     return () => clearInterval(interval);
   }, [mounted, wordCount]);
@@ -190,12 +191,19 @@ export function ShopGrid({
         <div>
           {wordCount > 0 && (
             <p style={{ margin: 0, fontSize: "0.85rem", opacity: 0.6 }}>
-              {renderTextLines(descriptionLines, (word) => (
-                <span
-                  style={{ visibility: word.index < visibleWords ? "visible" : "hidden" }}
-                >
-                  {word.text}
-                </span>
+              {descriptionLines.map((line, i) => (
+                <Fragment key={i}>
+                  {i > 0 ? "\n" : null}
+                  <span
+                    style={{
+                      opacity: i < visibleWords ? 1 : 0,
+                      filter: i < visibleWords ? "blur(0)" : "blur(10px)",
+                      transition: "opacity 1100ms ease, filter 1100ms ease",
+                    }}
+                  >
+                    {line.map((w) => w.text).join(" ")}
+                  </span>
+                </Fragment>
               ))}
             </p>
           )}

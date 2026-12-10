@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import s from "./entrance-overlay.module.css";
-import { renderTextLines, splitTextLines } from "../utils/text-lines";
+import { splitTextLines } from "../utils/text-lines";
 import { FloatingLogo } from "./floating-logo";
 import { DEFAULT_TRAIL, SplashTrail, type SplashImage, type TrailConfig } from "./splash-trail";
 import { SplashTrailControls, parseTrail } from "./splash-trail-controls";
@@ -42,13 +42,14 @@ export const SPLASH = {
   textSize: "var(--font-size)",
 
   // Reveal
-  /** ms between each word starting to appear */
-  wordStaggerMs: 54,
-  /** ms each word (and the logo / Enter Site) takes to appear */
-  wordRevealMs: 600,
-  /** px each word rises as it appears */
-  risePx: 20,
-  /** ms after the last word before Enter Site appears */
+  // Each typed line fades and un-blurs in as one piece (no word by word).
+  /** ms between each line starting to appear (only matters with 2+ lines) */
+  lineStaggerMs: 250,
+  /** ms each line (and the logo / Continue) takes to appear */
+  lineRevealMs: 1100,
+  /** px of blur each line starts from */
+  blurPx: 10,
+  /** ms after the last line before Continue appears */
   enterDelayMs: 200,
 
   // Exit (after clicking Enter Site)
@@ -75,11 +76,11 @@ export function EntranceOverlay({
   enterLabel?: string | null;
 }) {
   // Lines of words (utils/text-lines.tsx), so line breaks in the text are kept.
-  const { lines, wordCount } = useMemo(
+  const { lines } = useMemo(
     () => splitTextLines(text?.trim() || SPLASH.text),
     [text],
   );
-  const revealTotalMs = Math.max(0, wordCount - 1) * SPLASH.wordStaggerMs + SPLASH.wordRevealMs;
+  const revealTotalMs = Math.max(0, lines.length - 1) * SPLASH.lineStaggerMs + SPLASH.lineRevealMs;
   const pathname = usePathname();
   const [trail, setTrail] = useState<TrailConfig>(DEFAULT_TRAIL);
   const [showTrailControls, setShowTrailControls] = useState(false);
@@ -167,8 +168,8 @@ export function EntranceOverlay({
           "--splash-color": SPLASH.textColor,
           "--splash-columns": SPLASH.textColumnsDesktop,
           "--splash-text-size": SPLASH.textSize,
-          "--splash-word": `${SPLASH.wordRevealMs}ms`,
-          "--splash-rise": `${SPLASH.risePx}px`,
+          "--splash-reveal": `${SPLASH.lineRevealMs}ms`,
+          "--splash-blur": `${SPLASH.blurPx}px`,
           "--splash-text-fade": `${SPLASH.textFadeMs}ms`,
           "--splash-bg-fade": `${SPLASH.backgroundFadeMs}ms`,
         } as React.CSSProperties
@@ -195,13 +196,13 @@ export function EntranceOverlay({
           (absolutely positioned) so it doesn't shift the sentence up. */}
       <div className={s.content} data-hiding={hiding}>
       <p className={s.text} data-revealed={revealed} aria-hidden="true">
-        {renderTextLines(lines, (word) => (
-          <span
-            className={s.word}
-            style={{ transitionDelay: `${word.index * SPLASH.wordStaggerMs}ms` }}
-          >
-            {word.text}
-          </span>
+        {lines.map((line, i) => (
+          <Fragment key={i}>
+            {i > 0 ? "\n" : null}
+            <span className={s.line} style={{ transitionDelay: `${i * SPLASH.lineStaggerMs}ms` }}>
+              {line.map((w) => w.text).join(" ")}
+            </span>
+          </Fragment>
         ))}
       </p>
       <button

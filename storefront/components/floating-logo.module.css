@@ -183,3 +183,15 @@
 .layer:not([data-decorative]) {
   /* view-transition-name: site-logo; (off: captured in the whole-page snapshot, see globals.css) */
 }
+
+/* Splash copy (entrance-overlay.tsx): always solid black (the splash
+   text colour) on the splash's own white, no blend. The Home rules
+   above (plain white, black only over a white slide) were turning it
+   white-on-white there. Repeated classes just outrank those rules. */
+.layer.layer.layer[data-decorative] {
+  mix-blend-mode: normal;
+}
+
+.layer.layer.layer[data-decorative] .glyph.glyph {
+  background: var(--splash-color, #000);
+}

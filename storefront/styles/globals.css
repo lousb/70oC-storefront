@@ -137,6 +137,23 @@
 main {
   padding-inline: var(--grid-margin);
 }
+
+/* Black behind the page: what shows when you overscroll (rubber-band)
+   past the top or bottom. The body keeps its own white background (it
+   still paints the page and gives the header/logo blend its backdrop). */
+html {
+  background-color: #000;
+}
+
+/* With a background on html, the header and floating logo's difference
+   blend was blending against that black root instead of the white page,
+   turning them white-on-white (invisible). Making body its own stacking
+   context means everything inside it, including those fixed layers,
+   blends against body's white, as before. No transform, so fixed
+   positioning is unaffected. */
+body {
+  isolation: isolate;
+}
 body {
   /* mix-blend-mode needs an actual painted backdrop to difference
      against — without this, any part of the page with no element

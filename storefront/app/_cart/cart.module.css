@@ -606,6 +606,34 @@
   }
 }
 
+/* Calm entrance (Dec 2026): the old 0.4s snappy curve launched at full
+   speed and felt too eager. Now a slow, gentle in-out glide in, with the
+   contents fading up just behind it, and a slightly quicker exit. */
+@media (min-width: 768px) {
+  .cart {
+    transition: transform 0.6s cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  .cart[data-state="open"] {
+    transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .cart > * {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .cart[data-state="open"] > * {
+    opacity: 1;
+    transition: opacity 0.7s ease 0.35s;
+  }
+
+  /* Keeps the empty message at its own grey. */
+  .cart[data-state="open"] > .emptyState {
+    opacity: 0.5;
+  }
+}
+
 @keyframes slideInRight {
   from { transform: translateX(100%); }
   to   { transform: translateX(0); }

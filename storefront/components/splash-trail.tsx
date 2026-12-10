@@ -86,6 +86,11 @@ export function SplashTrail({
     const root = ref.current;
     if (!active || !root || images.length === 0) return;
     let last: { x: number; y: number } | null = null;
+    // Phones: images and spacing scale down with the screen (full size
+    // from 1024px wide, never under 55%), so a swipe across a phone still
+    // lays down a few images rather than one.
+    const sizeScale = () => Math.min(1, Math.max(0.55, window.innerWidth / 1024));
+    const spacingNow = () => configRef.current.spacing * sizeScale();
     let index = 0;
     const timers = new Set<number>();
 
@@ -98,7 +103,7 @@ export function SplashTrail({
     // Clear of every image still showing (centre to centre), so each one
     // lands in its own space.
     const hasRoom = (x: number, y: number) => {
-      const gap = configRef.current.spacing * ROOM;
+      const gap = spacingNow() * ROOM;
       return live().every(
         (el) => Math.hypot(x - Number(el.dataset.x), y - Number(el.dataset.y)) >= gap,
       );
@@ -126,7 +131,7 @@ export function SplashTrail({
       el.src = sized(image.url, cfg.width);
       el.alt = "";
       el.className = s.item;
-      el.style.width = `${cfg.width}px`;
+      el.style.width = `${cfg.width * sizeScale()}px`;
       el.style.aspectRatio = `${image.width} / ${image.height}`;
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
@@ -147,6 +152,18 @@ export function SplashTrail({
       timers.add(t);
     };
 
+    // Finger: each new swipe starts fresh, with an image under the
+    // finger straight away.
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      if (hasRoom(e.clientX, e.clientY)) {
+        last = { x: e.clientX, y: e.clientY };
+        spawn(e.clientX, e.clientY);
+      } else {
+        last = { x: e.clientX, y: e.clientY };
+      }
+    };
+
     const onMove = (e: PointerEvent) => {
       const { clientX: x, clientY: y } = e;
       if (!last) {
@@ -154,14 +171,16 @@ export function SplashTrail({
         spawn(x, y);
         return;
       }
-      if (Math.hypot(x - last.x, y - last.y) >= configRef.current.spacing && hasRoom(x, y)) {
+      if (Math.hypot(x - last.x, y - last.y) >= spacingNow() && hasRoom(x, y)) {
         last = { x, y };
         spawn(x, y);
       }
     };
 
+    window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
+      window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       for (const t of timers) clearTimeout(t);
       root.replaceChildren();

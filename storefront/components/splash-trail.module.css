@@ -30,3 +30,7 @@
     opacity: 0;
   }
 }
+
+/* Touch: the trail follows a finger swipe (splash-trail.tsx listens to
+   pointer events). See .overlay in entrance-overlay.module.css, which
+   stops the swipe being taken as a scroll so it keeps reporting moves. */
