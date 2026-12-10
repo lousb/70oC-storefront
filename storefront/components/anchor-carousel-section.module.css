@@ -369,6 +369,17 @@ picture > .slideImage {
     inset: 0;
   }
 
+  /* Only the current section's title (the one covering the screen's
+     middle, set in anchor-carousel-section.tsx) is fully visible, so
+     titles crossfade at each hand-over. */
+  .pinRow > .textOverlay {
+    transition: opacity 0.4s ease;
+  }
+
+  .section[data-scroll-pin]:not([data-current]) .pinRow > .textOverlay {
+    opacity: 0;
+  }
+
   /* Thumbnails: the row's full height, at the grid margin. */
   .pinRow > .content {
     top: 0;

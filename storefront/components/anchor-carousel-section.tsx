@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useScrollPin } from "../lib/use-scroll-pin";
 import NextImage, { getImageProps } from "next/image";
 import { urlForImage } from "../sanity/utils";
@@ -65,6 +65,22 @@ export function AnchorCarouselSection({
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const pin = useScrollPin();
+  // ?scroll-pin: this section is "current" while it covers the middle of
+  // the screen (where the row pins). Only the current section's title is
+  // fully visible, so titles crossfade as one section hands over to the
+  // next.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isCurrent, setIsCurrent] = useState(false);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!pin || !el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsCurrent(entry.isIntersecting),
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [pin]);
 
 
   // Display text always uses categoryTitle (Title Case, e.g. "Pressure")
@@ -90,11 +106,13 @@ export function AnchorCarouselSection({
 
   return (
     <section
+      ref={sectionRef}
       className={s.section}
       aria-label={categoryTitle}
       data-snap-section
       data-scroll-pin={pin || undefined}
       data-last={isLast || undefined}
+      data-current={(pin && isCurrent) || undefined}
     >
       {/* Plain content wrapper — sections used to pin (position: sticky)
          and drift as the next one covered it, but that's been removed;
