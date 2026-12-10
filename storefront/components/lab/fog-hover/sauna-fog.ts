@@ -560,6 +560,7 @@ export function createSaunaFog({
     lastMove = performance.now();
   };
   const onPointerMove = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") lastInputTouch = false;
     mouse.x = e.clientX / innerWidth;
     mouse.y = e.clientY / innerHeight;
     onScreen = true;
@@ -571,9 +572,19 @@ export function createSaunaFog({
 
   // ---- Touch: swipe a finger to wipe the glass ----
   // Pointer events get cancelled once the browser decides a swipe is a
-  // scroll, so touches are followed with touch events. While the glass is
-  // fogged, the swipe wipes instead of scrolling (preventDefault); once it
-  // has cleared, swipes scroll the page as normal again.
+  // scroll, so touches are followed with touch events. A swipe that
+  // starts on fogged glass only wipes for its first TOUCH_LOCK_MS (no
+  // accidental scroll); after that it scrolls the page too, which then
+  // fades the fog out slowly (TOUCH_SCROLL_FADE_S). iOS won't hand a
+  // gesture back to native scrolling once it's been held, so that
+  // scrolling is done here, following the finger. Swipes on clear glass
+  // scroll natively as normal.
+  const TOUCH_LOCK_MS = 300;
+  const TOUCH_SCROLL_FADE_S = 2.2;
+  let touchStart = 0;
+  let touchHeld = false; // this gesture started on fogged glass
+  let touchLastY = 0;
+  let lastInputTouch = false;
   const fogged = () => page && fog > 0.05 && clearing === null && !fading;
   const touchPoint = (e: TouchEvent) => {
     const t = e.touches[0];
@@ -585,12 +596,21 @@ export function createSaunaFog({
   };
   const onTouchStart = (e: TouchEvent) => {
     if (!touchPoint(e)) return;
+    lastInputTouch = true;
+    touchStart = performance.now();
+    touchHeld = fogged();
+    touchLastY = e.touches[0].clientY;
     trail?.jump();
     wake();
   };
   const onTouchMove = (e: TouchEvent) => {
     if (!touchPoint(e)) return;
-    if (fogged() && e.cancelable) e.preventDefault();
+    const y = e.touches[0].clientY;
+    if (touchHeld && e.cancelable) {
+      e.preventDefault();
+      if (performance.now() - touchStart > TOUCH_LOCK_MS) scrollBy(0, touchLastY - y);
+    }
+    touchLastY = y;
     wake();
   };
   const onTouchEnd = (e: TouchEvent) => {
@@ -654,7 +674,7 @@ export function createSaunaFog({
         fogMaterial.uniforms.uBgOffset.value.set((scrollX - snapshot.scrollX) / innerWidth, (snapshot.padBottom - dy) / H);
       }
       if (config.scrollClearPx > 0 && fog > 0 && !leaving && scrolledWhileFogged >= config.scrollClearPx) {
-        startFade(config.scrollFadeSeconds);
+        startFade(lastInputTouch ? Math.max(config.scrollFadeSeconds, TOUCH_SCROLL_FADE_S) : config.scrollFadeSeconds);
       }
     }
 
