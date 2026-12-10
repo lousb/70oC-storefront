@@ -35,8 +35,8 @@ export type ListedProduct = {
 
 export function ProductCard({ product }: { product: ListedProduct }) {
   return (
-    <Link href={`/products/${product.slug}`} className={s.card}>
-      <div className={s.cover}>
+    <Link href={`/products/${product.slug}`} className={s.card} data-product-card>
+      <div className={s.cover} data-product-card-cover>
         {product.imageUrl ? (
           <FadeImage
             src={product.imageUrl}

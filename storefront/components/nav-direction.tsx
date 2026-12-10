@@ -1,6 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+
+// Mobile product hero transition (styles/globals.css): tapping a product
+// card names that card's image "product-hero" for the transition, and the
+// product page's first gallery image takes the same name, so the browser
+// flies the image from the grid into its spot while the rest goes white.
+const HERO_ATTR = "data-vt-hero";
+const HERO_SOURCE = "data-vt-hero-source";
+const clearHero = () => {
+  document.documentElement.removeAttribute(HERO_ATTR);
+  document.querySelectorAll(`[${HERO_SOURCE}]`).forEach((el) => el.removeAttribute(HERO_SOURCE));
+};
 
 // Feeds the page transition (styles/globals.css) two facts, as attributes
 // on <html>, before each navigation's view transition starts:
@@ -12,6 +24,14 @@ import { useEffect } from "react";
 //                                    difference blend
 // Renders nothing.
 export function NavDirection() {
+  // Clear the hero naming once the new page's transition has played.
+  const pathname = usePathname();
+  useEffect(() => {
+    if (!document.documentElement.hasAttribute(HERO_ATTR)) return;
+    const t = window.setTimeout(clearHero, 1800);
+    return () => clearTimeout(t);
+  }, [pathname]);
+
   useEffect(() => {
     const root = document.documentElement;
     const stack: string[] = [location.pathname + location.search];
@@ -37,10 +57,21 @@ export function NavDirection() {
       stack.splice(index + 1, stack.length, key);
       index = stack.length - 1;
       mark("forward", url.pathname, from);
+
+      // Phones, product card -> product page: hero image transition.
+      clearHero();
+      const cover = a.matches("[data-product-card]")
+        ? a.querySelector("[data-product-card-cover]")
+        : null;
+      if (cover && url.pathname.startsWith("/products/") && matchMedia("(max-width: 768px)").matches) {
+        cover.setAttribute(HERO_SOURCE, "");
+        root.setAttribute(HERO_ATTR, "");
+      }
     };
 
     // Browser back / forward.
     const onPop = () => {
+      clearHero();
       const key = location.pathname + location.search;
       const from = pathOf(stack[index]);
       if (stack[index - 1] === key) {

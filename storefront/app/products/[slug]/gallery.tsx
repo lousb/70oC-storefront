@@ -167,8 +167,14 @@ export function Gallery({
       <div className={s.galleryCarousel}>
   <div className={s.galleryCarouselViewport} ref={emblaRef}>
     <div className={s.galleryCarouselTrack}>
-      {allItems.map(({ key, content }) => (
-        <div key={key} className={s.galleryCarouselSlide}>
+      {allItems.map(({ key, content }, i) => (
+        <div
+          key={key}
+          className={s.galleryCarouselSlide}
+          // First image: the landing spot for the mobile hero transition
+          // from a product card (components/nav-direction.tsx).
+          data-vt-hero-target={i === 0 || undefined}
+        >
           {content}
         </div>
       ))}
