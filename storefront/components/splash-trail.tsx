@@ -87,9 +87,9 @@ export function SplashTrail({
     if (!active || !root || images.length === 0) return;
     let last: { x: number; y: number } | null = null;
     // Phones: images and spacing scale down with the screen (full size
-    // from 1024px wide, never under 55%), so a swipe across a phone still
+    // from 1024px wide, never under 40%), so a swipe across a phone still
     // lays down a few images rather than one.
-    const sizeScale = () => Math.min(1, Math.max(0.55, window.innerWidth / 1024));
+    const sizeScale = () => Math.min(1, Math.max(0.4, window.innerWidth / 1024));
     const spacingNow = () => configRef.current.spacing * sizeScale();
     let index = 0;
     const timers = new Set<number>();

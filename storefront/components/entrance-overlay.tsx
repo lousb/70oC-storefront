@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import s from "./entrance-overlay.module.css";
 import { splitTextLines } from "../utils/text-lines";
-import { FloatingLogo } from "./floating-logo";
+// import { FloatingLogo } from "./floating-logo"; // splash logo hidden, see below
 import { DEFAULT_TRAIL, SplashTrail, type SplashImage, type TrailConfig } from "./splash-trail";
 import { SplashTrailControls, parseTrail } from "./splash-trail-controls";
 
@@ -185,13 +185,15 @@ export function EntranceOverlay({
       {/* The 70oC mark fades in once the last line has landed, in exactly
           its homepage position, so it hands straight over to the real
           logo underneath as the splash fades away. */}
-      <div
+      {/* Hidden (Dec 2026): no 70oC on the splash. The real logo fades
+          in once Continue is clicked (floating-logo.module.css). */}
+      {/* <div
         className={s.logo}
         data-revealed={revealed}
         style={{ transitionDelay: `${revealTotalMs}ms` }}
       >
         <FloatingLogo decorative />
-      </div>
+      </div> */}
       {/* Only the sentence is centered; the button hangs below it
           (absolutely positioned) so it doesn't shift the sentence up. */}
       <div className={s.content} data-hiding={hiding}>

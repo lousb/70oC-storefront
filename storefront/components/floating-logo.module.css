@@ -119,12 +119,15 @@
    lift "0"/"OC" to sit 10px above it. Bar height = text height + 20px
    padding top and bottom + safe-area inset. Desktop overrides below
    reset bottom to auto, so this never leaks past 768px. */
-@media (max-width: 768px) {
+/* Off (Dec 2026): the logo is hidden on the mobile product page, and it
+   only shows there over the Menu / Cart takeover, which covers the cart
+   bar, so "0" / "OC" stay in their normal corners. */
+/* @media (max-width: 768px) {
   :global(body:has([data-mobile-cart-bar])) .zero,
   :global(body:has([data-mobile-cart-bar])) .oc {
     bottom: calc(var(--mobile-cart-btn-h) + 40px + 10px + env(safe-area-inset-bottom));
   }
-}
+} */
 
 @media (min-width: 769px) {
   /* "0" centered in column 6, "OC" centered in column 13, both
@@ -194,4 +197,16 @@
 
 .layer.layer.layer[data-decorative] .glyph.glyph {
   background: var(--splash-color, #000);
+}
+
+/* The real logo only appears once the visitor has entered (Continue on
+   the splash sets html[data-entered], entrance-overlay.tsx), fading in
+   as the splash fades away. Already-entered page loads just show it. */
+.layer:not([data-decorative]) {
+  opacity: 0;
+  transition: opacity 0.9s ease 0.3s;
+}
+
+:global(html[data-entered]) .layer:not([data-decorative]) {
+  opacity: 1;
 }

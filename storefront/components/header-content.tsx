@@ -79,8 +79,13 @@ function useSydneyClock() {
 
 // Sydney temperature via Open-Meteo (free, no API key). Refreshed every
 // 10 minutes; failures just leave the last good reading in place.
+// Last good reading, shared by every component using the hook, so the
+// mobile menu (mounted on open) shows it straight away instead of
+// waiting on its own fetch.
+let cachedTemp: number | null = null;
+
 function useSydneyTemperature() {
-  const [temp, setTemp] = useState<number | null>(null);
+  const [temp, setTemp] = useState<number | null>(() => cachedTemp);
 
   useEffect(() => {
     let cancelled = false;
@@ -92,8 +97,9 @@ function useSydneyTemperature() {
         );
         const data = await res.json();
         const value = data?.current?.temperature_2m;
-        if (!cancelled && typeof value === "number") {
-          setTemp(Math.round(value));
+        if (typeof value === "number") {
+          cachedTemp = Math.round(value);
+          if (!cancelled) setTemp(cachedTemp);
         }
       } catch {
         // keep the last known reading
@@ -120,7 +126,13 @@ const WARM_UP_STEP_MS = 380; // between ticks
 const WARM_UP_DELAY_MS = 500; // after Continue, before the first tick
 
 function useWarmUp(temp: number | null) {
-  const [offset, setOffset] = useState(WARM_UP_FROM);
+  // Already entered (e.g. the mobile menu opening later): start at 0 so
+  // the first paint shows the real value, no warm-up.
+  const [offset, setOffset] = useState(() =>
+    typeof document !== "undefined" && document.documentElement.hasAttribute("data-entered")
+      ? 0
+      : WARM_UP_FROM,
+  );
   const startedRef = useRef(false);
 
   useEffect(() => {

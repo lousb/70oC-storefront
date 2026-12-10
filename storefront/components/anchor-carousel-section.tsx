@@ -73,38 +73,9 @@ export function AnchorCarouselSection({
   // next.
   const sectionRef = useRef<HTMLElement>(null);
 
-  // First section, phones: how much of the 100vh section Safari's bottom
-  // bar is covering right now, as --bar-offset, updated every frame the
-  // bar moves (visualViewport resize/scroll), so the title and thumbnails
-  // track it exactly as you scroll (see .section[data-first] in the CSS).
-  useEffect(() => {
-    const el = sectionRef.current;
-    const vv = window.visualViewport;
-    if (!isFirst || !el || !vv) return;
-    const probe = document.createElement("div");
-    probe.style.cssText = "position:fixed;top:0;height:100vh;width:0;visibility:hidden;pointer-events:none";
-    document.body.appendChild(probe);
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const offset = Math.max(0, probe.offsetHeight - vv.height);
-      el.style.setProperty("--bar-offset", `${offset}px`);
-    };
-    const queue = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    vv.addEventListener("resize", queue);
-    vv.addEventListener("scroll", queue);
-    window.addEventListener("scroll", queue, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      vv.removeEventListener("resize", queue);
-      vv.removeEventListener("scroll", queue);
-      window.removeEventListener("scroll", queue);
-      probe.remove();
-    };
-  }, [isFirst]);
+  // First section, phones: its title, thumbnails and icon follow Safari's
+  // bottom bar with CSS sticky (see .section[data-first] in the CSS), so
+  // they move 1:1 with no script.
   const [isCurrent, setIsCurrent] = useState(false);
   useEffect(() => {
     const el = sectionRef.current;

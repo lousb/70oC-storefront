@@ -316,25 +316,79 @@ picture > .slideImage {
   }
 }
 
-/* First section, mobile: it's the one you land on, when Safari's bottom
-   bar is showing. The section is 100vh (the full height with the bar
-   hidden), so its bottom sat behind the bar and hid the thumbnails.
-   Lift them by the bar's height (100vh - 100dvh, 0 where there's no
-   bar, and back to 0 as the bar hides) so they sit 20px above it, level
-   with the fixed "0" / "OC". */
+/* First section, mobile: it's the one you land on, with Safari's bottom
+   bar showing. The section is 100vh (full height with the bar hidden),
+   so its bottom sat behind the bar. The thumbnails, title and anchor
+   icon use position: sticky against the bottom of the visible screen,
+   which the browser itself moves with the bar, so they ride along 1:1
+   and perfectly smooth (no script, no lag). Once you scroll, they
+   release and scroll with the section as normal.
+   - thumbnails: never closer than 20px to the visible bottom
+   - title, icon: their centre never below the visible centre. The
+     title paragraphs are zero-height lines with the text centred on
+     them, and the icon's offset allows for its own half height, so the
+     hold is exact: they release the moment you scroll, like the rest.
+   overflow: clip (not hidden) so the section isn't a scroll container,
+   which would stop sticky working. */
 @media (max-width: 768px) {
-  .section[data-first] .content {
-    /* --bar-offset: live bar height, set every frame in
-       anchor-carousel-section.tsx, so these move with the scroll (no
-       easing). Falls back to dvh before the script runs. */
-    bottom: calc(20px + var(--bar-offset, 100vh - 100dvh));
+  .section[data-first] {
+    overflow: clip;
   }
 
-  /* Title centred in the part of the screen you can actually see (above
-     the bar), not the full 100vh. */
-  .section[data-first] .textOverlay,
-  .section[data-first] .introIconGrid {
-    bottom: var(--bar-offset, calc(100vh - 100dvh));
+  .section[data-first] .sectionViews {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .section[data-first] .content {
+    position: sticky;
+    left: auto;
+    top: auto;
+    bottom: 20px;
+    margin-bottom: 20px;
+    transform: none;
+  }
+
+  .section[data-first] .textOverlay {
+    display: grid;
+    grid-template: 100% / 100%;
+    align-items: center;
+    justify-items: center;
+  }
+
+  .section[data-first] .overlayText {
+    grid-area: 1 / 1;
+    position: sticky;
+    left: auto;
+    top: auto;
+    bottom: 50%;
+    transform: none;
+    height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Box is 6 of the 8 columns wide and square (see .introIconBox). */
+  .section[data-first] .introIconBox {
+    position: sticky;
+    bottom: calc(
+      50% -
+        (
+          6 *
+            (
+              (
+                  100vw - 2 * var(--grid-margin) - (var(--grid-columns) - 1) *
+                    var(--grid-gutter)
+                ) /
+                var(--grid-columns)
+            ) +
+            5 * var(--grid-gutter)
+        ) /
+        2
+    );
   }
 }
 
