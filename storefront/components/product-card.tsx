@@ -24,7 +24,8 @@ export type ListedProduct = {
   // inverted to white. No icon is shown when that field is empty.
   hoverImageUrl?: string | null;
   hoverLqip?: string | null;
-  hoverIconUrl?: string | null;
+  /** Up to 3 hover icons (Studio "Hover Icons"). */
+  hoverIconUrls?: string[];
   // Fallback tonal color, used only when the product has no gallery image
   // yet in Studio and no Shopify featured image either — same palette the
   // Home/Stories placeholders use, so an incomplete product still looks
@@ -53,23 +54,42 @@ export function ProductCard({ product }: { product: ListedProduct }) {
             style={{ backgroundColor: product.color }}
           />
         )}
-        {product.hoverImageUrl && (
+        {/* Hover layer: the hover image (if any) plus the hover icons.
+            Icons still appear on hover when there's no hover image, over
+            the main image. */}
+        {(product.hoverImageUrl || (product.hoverIconUrls?.length ?? 0) > 0) && (
           <div className={s.hover} aria-hidden="true">
-            <FadeImage
-              src={product.hoverImageUrl}
-              fill
-              alt=""
-              style={{ objectFit: "cover" }}
-              sizes="(max-width: 768px) 100vw, 50vw"
-              lqip={product.hoverLqip}
-            />
-            {product.hoverIconUrl && (
+            {product.hoverImageUrl && (
+              <FadeImage
+                src={product.hoverImageUrl}
+                fill
+                alt=""
+                style={{ objectFit: "cover" }}
+                sizes="(max-width: 768px) 100vw, 50vw"
+                lqip={product.hoverLqip}
+              />
+            )}
+            {product.hoverIconUrls?.length === 1 && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={product.hoverIconUrl}
+                src={product.hoverIconUrls[0]}
                 alt=""
                 className={s.hoverIcon}
               />
+            )}
+            {/* 2 or 3 icons: stacked in the same square the single icon
+                fills, spread top to bottom with a gap
+                between them, centred. */}
+            {(product.hoverIconUrls?.length ?? 0) > 1 && (
+              <span
+                className={s.hoverIcons}
+                style={{ ["--icon-count" as string]: product.hoverIconUrls!.length }}
+              >
+                {product.hoverIconUrls!.slice(0, 3).map((url, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={i} src={url} alt="" />
+                ))}
+              </span>
             )}
           </div>
         )}

@@ -560,6 +560,31 @@
   pointer-events: none;
 }
 
+/* 2 or 3 icons: stacked top to bottom in the same box, each 1/count of
+   its height, spread top to bottom (space-between), centred horizontally. Same inverted
+   treatment as the single icon (the blend is on .floatingIconTrack). */
+.floatingIconStack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.floatingIconStacked {
+  display: block;
+  /* Leaves a 10% gap between icons (space-between spreads it), so they
+     never touch: 2 icons 45% each, 3 icons ~27% each. */
+  height: calc((100% - 10% * (var(--icon-count, 2) - 1)) / var(--icon-count, 2));
+  width: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: invert(1);
+  pointer-events: none;
+}
+
 @media (max-width: 768px) {
   /* Not part of the mobile reference at all — only the small 3-icon row
      (see .iconRow) survives to mobile. Without this, the base rules above

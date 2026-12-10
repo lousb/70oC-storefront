@@ -14,6 +14,8 @@ export default class MouseTrail {
   brushSize = 0.1;
   /** How quickly the brush catches up with the cursor (0-1). */
   follow = 0.25;
+  /** Feathered edge, as a fraction of the brush width (0 = hard edge). */
+  softness = 0;
 
   private currentX: number | null = null;
   private currentY = 0;
@@ -80,13 +82,27 @@ export default class MouseTrail {
     const base = Math.max(canvas.width * this.brushSize, 18);
     // (a 0 lineWidth is ignored by canvas, which would keep the old width - so skip instead)
     if (this.opacity > 0.01 && base * this.scale >= 0.5) {
+      const width = base * this.scale;
+      const feather = width * this.softness;
+      // Feathered edge: draw the stroke off-canvas and let only its
+      // blurred shadow land in place (canvas shadowBlur works in every
+      // browser, unlike ctx.filter). The stroke is narrowed by the
+      // feather so the soft brush keeps roughly the same overall size.
+      const offset = feather > 0.5 ? canvas.width * 3 : 0;
+      ctx.save();
+      if (offset) {
+        ctx.shadowColor = `rgba(0, 0, 0, ${this.opacity})`;
+        ctx.shadowBlur = feather;
+        ctx.shadowOffsetX = offset;
+      }
       ctx.beginPath();
-      ctx.moveTo(this.lastX, this.lastY);
-      ctx.lineTo(this.currentX!, this.currentY);
+      ctx.moveTo(this.lastX - offset, this.lastY);
+      ctx.lineTo(this.currentX! - offset, this.currentY);
       ctx.lineCap = "round";
-      ctx.lineWidth = base * this.scale;
+      ctx.lineWidth = Math.max(1, width - feather * 0.5);
       ctx.strokeStyle = `rgba(0, 0, 0, ${this.opacity})`;
       ctx.stroke();
+      ctx.restore();
     }
   }
 

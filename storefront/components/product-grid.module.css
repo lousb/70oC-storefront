@@ -165,3 +165,10 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+/* Filters are hidden for now (product-grid.tsx), so the View switcher is
+   the bar's only item: centre it. Remove this when the filters return. */
+.bar {
+  justify-content: center;
+}

@@ -129,6 +129,7 @@ export function Cart() {
         onClick={isOpen ? closeCart : openCart}
         className={`${s.cartButton} ${s.desktopOnly}`}
         data-open={isOpen}
+        data-adapt
       >
         <span className={s.cartLabel}>
           {isOpen ? "Close" : `Cart (${cart?.totalQuantity ?? 0})`}

@@ -230,7 +230,7 @@ picture > .slideImage {
   cursor: pointer;
   background: none;
   overflow: hidden;
-  opacity: 0.55;
+  opacity: 0.75;
   transition: opacity 0.2s ease;
 }
 
@@ -394,7 +394,7 @@ picture > .slideImage {
    Every section's three thumbnails, then its title, rise and fade in one
    after another (1, 2, 3, 4) as the splash fades away. Only a `from`
    keyframe with fill-mode backwards: each piece is hidden until its turn,
-   then ends on its normal styles (so a thumbnail's 0.55 resting opacity
+   then ends on its normal styles (so a thumbnail's 0.75 resting opacity
    and the title's own centring transform are untouched; the title
    animates on its wrapper). */
 @keyframes entranceRise {

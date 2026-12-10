@@ -1,0 +1,32 @@
+/* Splash cursor trail (splash-trail.tsx). Sits under the splash text,
+   Enter Site and logo. */
+.trail {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.item {
+  position: absolute;
+  height: auto;
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  animation:
+    trailIn var(--in, 250ms) ease-out both,
+    trailOut var(--fade, 450ms) ease-in calc(var(--in, 250ms) + var(--life, 700ms)) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes trailIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--start, 0.85));
+  }
+}
+
+@keyframes trailOut {
+  to {
+    opacity: 0;
+  }
+}

@@ -42,6 +42,7 @@ export const BRUSH: SliderGroup = {
     { key: "brushGrowth", label: "Brush growth", min: 1, max: 8, step: 0.1 },
     { key: "brushFollow", label: "Brush follow", min: 0.02, max: 1, step: 0.01 },
     { key: "brushEaseMs", label: "Brush ease in (ms)", min: 0, max: 2000, step: 10 },
+    { key: "brushSoftness", label: "Brush softness", min: 0, max: 1.5, step: 0.01 },
     { key: "refogPerSecond", label: "Re-fog speed", min: 0, max: 3, step: 0.01 },
   ],
 };

@@ -1,3 +1,11 @@
+/*
+  Enter Site splash (components/entrance-overlay.tsx).
+
+  Colours, sizes and timings come in as CSS variables from the SPLASH
+  settings block at the top of entrance-overlay.tsx, so tweak them there,
+  not here. This file is only layout.
+*/
+
 .overlay {
   position: fixed;
   inset: 0;
@@ -5,59 +13,73 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #000;
+  background: var(--splash-bg);
   opacity: 1;
   /* Blocks the site underneath until "Enter Site" is clicked. */
   pointer-events: auto;
-  transition: opacity 0.78s ease;
+  transition: opacity var(--splash-bg-fade) ease;
 }
 
-/* Background fades only after the text has finished fading (.content,
-   0.39s = half of this 0.78s fade). */
+/* On exit: the text fades first, then the background. */
 .overlay[data-hiding="true"] {
   opacity: 0;
-  transition-delay: 0.39s;
+  transition-delay: var(--splash-text-fade);
   pointer-events: none;
 }
 
-/* Matches the site's own body-copy treatment (see .overlayText in
-   anchor-carousel-section.module.css) — same size, weight, line-height,
-   letter-spacing and centered max-width — just white-on-black instead of
-   white-on-image. */
 .content {
   position: relative;
-  transition: opacity 0.39s ease;
+  z-index: 1;
   display: flex;
   justify-content: center;
   width: 100%;
+  transition: opacity var(--splash-text-fade) ease;
 }
 
 .content[data-hiding="true"] {
   opacity: 0;
 }
 
+/* Sentence: body-copy style, centred. Mobile: full width inside the grid
+   margins (capped at 44ch). Desktop: --splash-columns of the 18 grid
+   columns. */
 .text {
+  position: relative;
+  z-index: 1;
   margin: 0;
   width: min(44ch, calc(100% - var(--grid-margin) * 2));
-  color: #fff;
-  font-size: var(--font-size);
+  color: var(--splash-color);
+  font-size: var(--splash-text-size);
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0.01em;
   text-align: center;
 }
 
-/* Each word animates in on its own — opacity 0 -> 1, y 20 -> 0 — with a
-   per-word transition-delay set inline (see entrance-overlay.tsx) so
-   they reveal left-to-right, one after another, instead of all at once.
-   The space between words is a plain text node in the markup (not part
-   of this span), so it's never animated and word spacing/wrapping stays
-   completely normal throughout the reveal. */
+@media (min-width: 769px) {
+  .text {
+    width: calc(
+      var(--splash-columns) *
+        (
+          (
+              100vw - 2 * var(--grid-margin) - (var(--grid-columns) - 1) *
+                var(--grid-gutter)
+            ) /
+            var(--grid-columns)
+        ) +
+        (var(--splash-columns) - 1) * var(--grid-gutter)
+    );
+  }
+}
+
+/* Each word rises and fades in on its own; its delay is set inline. */
 .word {
   display: inline-block;
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transform: translateY(var(--splash-rise));
+  transition:
+    opacity var(--splash-word) ease,
+    transform var(--splash-word) ease;
   will-change: opacity, transform;
 }
 
@@ -66,12 +88,10 @@
   transform: translateY(0);
 }
 
-/* Splash copy of the floating 70oC mark (see entrance-overlay.tsx). Its
-   own pieces are position: fixed, so they sit exactly where the real
-   logo does. */
+/* Copy of the floating 70oC mark, in its exact homepage position. */
 .logo {
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transition: opacity var(--splash-word) ease;
   pointer-events: none;
 }
 
@@ -79,37 +99,46 @@
   opacity: 1;
 }
 
-/* "Enter Site": same text style as the sentence, underlined like the
-   site's other text buttons (.underlined in product-grid.module.css).
-   Fades/rises in after the last word, using the same motion as .word;
-   its transition-delay is set inline in entrance-overlay.tsx. */
+/* Enter Site: on the line of the "0" and "OC" marks, centred between
+   them and vertically centred on their height (floating-logo.module.css:
+   mobile 20px from the bottom, min(7vw, 26px) tall; desktop 20px + 2rem,
+   min(4vw, 33px) tall). Rises and fades in after the last word. */
 .enter {
-  position: absolute;
-  top: 100%;
+  position: fixed;
+  z-index: 1;
   left: 50%;
-  white-space: nowrap;
+  bottom: calc(20px + min(7vw, 26px) / 2);
   margin: 0;
-  padding: 2em 0 0;
+  padding: 0;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--splash-color);
   font: inherit;
-  font-size: var(--font-size);
+  font-size: var(--splash-text-size);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1;
   letter-spacing: 0.01em;
+  white-space: nowrap;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
   cursor: pointer;
   opacity: 0;
-  transform: translate(-50%, 20px);
+  transform: translate(-50%, calc(50% + var(--splash-rise)));
   pointer-events: none;
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition:
+    opacity var(--splash-word) ease,
+    transform var(--splash-word) ease;
 }
 
 .enter[data-revealed="true"] {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, 50%);
   pointer-events: auto;
+}
+
+@media (min-width: 769px) {
+  .enter {
+    bottom: calc(20px + 2rem + min(4vw, 33px) / 2);
+  }
 }

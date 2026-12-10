@@ -68,7 +68,7 @@ export default async function Page({
         const fallback = product.category ? anchorImages[product.category] : null;
         return { hoverImageUrl: fallback?.url ?? null, hoverLqip: fallback?.lqip ?? null };
       })(),
-      hoverIconUrl: product.hoverIconUrl ?? null,
+      hoverIconUrls: (product.hoverIconUrls ?? []).filter((u): u is string => !!u),
       color: tones[i],
     };
   });

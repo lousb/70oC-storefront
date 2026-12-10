@@ -78,13 +78,24 @@ export const product = defineType({
         "Shown when hovering this product in the shop. Leave empty to use its anchor's Home Image 1.",
     }),
     defineField({
+      name: "anchorIcons",
+      title: "Hover Icons",
+      type: "array",
+      of: [{ type: "reference", to: [{ type: "anchorIcon" }] }],
+      group: "editorial",
+      description:
+        "Up to 3, picked from Anchors (e.g. a kit spanning several anchors). Shown over the hover image in the shop and as the large rotating icon(s) in the centre of the product page. One icon shows full size; two or three stack top to bottom, each smaller. Leave empty for no icon.",
+      validation: (Rule) => Rule.max(3).unique(),
+    }),
+    defineField({
+      // Legacy single pick, replaced by Hover Icons above (still read by
+      // the site if Hover Icons is empty).
       name: "anchorIcon",
-      title: "Hover Icon",
+      title: "Hover Icon (legacy)",
       type: "reference",
       to: [{ type: "anchorIcon" }],
       group: "editorial",
-      description:
-        "Pick from Anchors. Shown over the hover image in the shop, and as the large rotating icon in the centre of the product page. Replacing the artwork under Anchors updates it here too. Leave empty for no icon in either place.",
+      hidden: true,
     }),
     defineField({
       // Legacy direct upload, replaced by the Anchor Icon pick above.

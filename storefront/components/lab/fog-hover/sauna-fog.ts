@@ -44,6 +44,8 @@ export type FogConfig = {
   brushFollow: number;
   /** ms for the brush to grow from nothing when you start wiping (0 = full size straight away) */
   brushEaseMs: number;
+  /** feathered brush edge, as a fraction of the brush width (0 = hard edge) */
+  brushSoftness: number;
   /** how fast wiped areas steam back up */
   refogPerSecond: number;
   /** blur of the background behind the steam, in CSS px */
@@ -90,6 +92,7 @@ export const DEFAULT_FOG_CONFIG: FogConfig = {
   brushGrowth: 3.5,
   brushFollow: 0.25,
   brushEaseMs: 400,
+  brushSoftness: 0.35,
   refogPerSecond: 0.35,
   blurPx: 24,
   refraction: 0.3,
@@ -399,6 +402,7 @@ export function createSaunaFog({
     if (trail) {
       trail.brushSize = config.brushSize;
       trail.follow = config.brushFollow;
+      trail.softness = config.brushSoftness;
     }
   };
 

@@ -67,6 +67,9 @@ export function ProductGrid({
   return (
     <div className={s.page}>
       <div className={s.bar}>
+        {/* Filters hidden for now (anchor + product category dropdowns).
+            The URL filters (?anchor= / ?category=, e.g. the footer's
+            Shop links) still apply. Uncomment to bring them back.
         <div className={s.barGroup}>
           <button
             type="button"
@@ -110,6 +113,8 @@ export function ProductGrid({
           )}
         </div>
 
+        */}
+
         <div className={s.viewGroup} aria-label="Grid density">
           <span aria-hidden="true" className={s.underlined}>
             View
@@ -127,6 +132,7 @@ export function ProductGrid({
           ))}
         </div>
 
+        {/* Product category filter, hidden with the one above.
         <div className={`${s.barGroup} ${s.barGroupEnd}`}>
           <button
             type="button"
@@ -170,6 +176,7 @@ export function ProductGrid({
             </div>
           )}
         </div>
+        */}
       </div>
 
       {filtered.length === 0 ? (

@@ -149,3 +149,30 @@
     right: auto;
   }
 }
+
+
+/* ---- Glyph colour (Dec 2026) ----
+   Each glyph is a box masked to its SVG's shape (floating-logo.tsx).
+   - Every page except Home: a white glyph with the layer's difference
+     blend, as before (black on white, white on black).
+   - Home: plain white, and each glyph turns black on its own while it's
+     over an anchor's white second slide (data-on-white, set by
+     components/on-white-detector.tsx), same as the header items. */
+.glyph {
+  display: block;
+  width: auto;
+  background: #fff;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transition: background-color 0.3s ease;
+}
+
+:global(body:has([data-home-page]):not(:has([aria-modal="true"]))) .layer {
+  mix-blend-mode: normal;
+}
+
+:global(body:has([data-home-page]):not(:has([aria-modal="true"]))) .glyph[data-on-white="true"] {
+  background: #000;
+}

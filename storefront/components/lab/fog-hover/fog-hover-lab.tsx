@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createSaunaFog, type SaunaFog } from "./sauna-fog";
-import { FogControls } from "./fog-controls";
+import { FogControls, FogSlider, Section } from "./fog-controls";
 import {
   BRUSH,
   DEFAULT_BACKGROUND,
@@ -151,21 +151,15 @@ export default function FogHoverLab() {
           </button>
         }
       >
-        <fieldset className={s.group}>
-          <legend>Background</legend>
-          <label className={s.row}>
-            <span className={s.label}>
-              Tile size (px)<em>{background.tileSize}</em>
-            </span>
-            <input
-              type="range"
-              min={20}
-              max={300}
-              step={1}
-              value={background.tileSize}
-              onChange={(e) => setBg({ tileSize: Number(e.target.value) })}
-            />
-          </label>
+        <Section title="Background">
+          <FogSlider
+            label="Tile size (px)"
+            min={20}
+            max={300}
+            step={1}
+            value={background.tileSize}
+            onChange={(v) => setBg({ tileSize: v })}
+          />
           <div className={s.palette}>
             {background.palette.map((col, i) => (
               <span key={i} className={s.swatch}>
@@ -193,7 +187,7 @@ export default function FogHoverLab() {
               + Add
             </button>
           </div>
-        </fieldset>
+        </Section>
       </FogControls>
     </>
   );

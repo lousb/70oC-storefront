@@ -32,11 +32,12 @@ gsap.registerPlugin(ScrollTrigger);
 export function ProductSection({
   gallery,
   details,
-  floatingIconSrc,
+  floatingIconSrcs = [],
 }: {
   gallery: ReactNode;
   details: ReactNode;
-  floatingIconSrc?: string | null;
+  /** Up to 3 hover icons (Studio "Hover Icons"); none = no centre icon. */
+  floatingIconSrcs?: string[];
 }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const detailsRef = useRef<HTMLDivElement>(null);
@@ -178,8 +179,8 @@ export function ProductSection({
       <div ref={detailsRef} className={s.productDetails}>
         {details}
       </div>
-      {floatingIconSrc && (
-        <FloatingCategoryIcon ref={iconBoxRef} src={floatingIconSrc} />
+      {floatingIconSrcs.length > 0 && (
+        <FloatingCategoryIcon ref={iconBoxRef} srcs={floatingIconSrcs} />
       )}
     </div>
   );

@@ -26,15 +26,19 @@ gsap.registerPlugin(ScrollTrigger);
 // pinned for.
 const TURNS_PER_PAGE = 0.35;
 
-export const FloatingCategoryIcon = forwardRef<HTMLDivElement, { src: string }>(
-  function FloatingCategoryIcon({ src }, ref) {
-    const iconRef = useRef<HTMLImageElement>(null);
+// One icon fills the box as before. Two or three stack top to bottom in
+// the same box, each 1/2 or 1/3 its size, spaced evenly and centred, each
+// turning on its own centre.
+export const FloatingCategoryIcon = forwardRef<HTMLDivElement, { srcs: string[] }>(
+  function FloatingCategoryIcon({ srcs }, ref) {
+    const iconRefs = useRef<(HTMLImageElement | null)[]>([]);
+    const icons = srcs.slice(0, 3);
 
     useEffect(() => {
-      const el = iconRef.current;
-      if (!el) return;
+      const els = iconRefs.current.filter((el): el is HTMLImageElement => !!el);
+      if (els.length === 0) return;
 
-      const tween = gsap.to(el, {
+      const tween = gsap.to(els, {
         rotation: TURNS_PER_PAGE * 360,
         ease: "none",
         scrollTrigger: {
@@ -52,17 +56,38 @@ export const FloatingCategoryIcon = forwardRef<HTMLDivElement, { src: string }>(
         tween.scrollTrigger?.kill();
         tween.kill();
       };
-    }, []);
+    }, [icons.length]);
 
     return (
       <div ref={ref} className={s.floatingIconTrack} aria-hidden="true">
         <div className={s.floatingIconBox}>
-          <img
-            ref={iconRef}
-            src={src}
-            alt=""
-            className={s.floatingIcon}
-          />
+          {icons.length === 1 ? (
+            <img
+              ref={(el) => {
+                iconRefs.current[0] = el;
+              }}
+              src={icons[0]}
+              alt=""
+              className={s.floatingIcon}
+            />
+          ) : (
+            <div
+              className={s.floatingIconStack}
+              style={{ ["--icon-count" as string]: icons.length }}
+            >
+              {icons.map((src, i) => (
+                <img
+                  key={i}
+                  ref={(el) => {
+                    iconRefs.current[i] = el;
+                  }}
+                  src={src}
+                  alt=""
+                  className={s.floatingIconStacked}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     );

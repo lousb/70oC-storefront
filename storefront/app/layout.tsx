@@ -13,6 +13,7 @@ import {
   ALL_PRODUCTS_QUERY,
   HOME_QUERY,
   SETTINGS_QUERY,
+  SPLASH_QUERY,
 } from "../data/sanity/queries";
 import type { ProductAnchorMap } from "./_cart/product-anchors";
 import { getAnchors, anchorLabel } from "../lib/anchors";
@@ -26,6 +27,7 @@ import { EntranceOverlay } from "../components/entrance-overlay";
 import { ConditionalFooter } from "../components/conditional-footer";
 import { Footer } from "../components/footer";
 import { FloatingLogo } from "../components/floating-logo";
+import { OnWhiteDetector } from "../components/on-white-detector";
 import { HeaderContent } from "../components/header-content";
 import localFont from 'next/font/local'
 import { CartProvider } from "./_cart/cart-context";
@@ -99,6 +101,13 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const { isEnabled: isDraftMode } = await draftMode();
+  const { data: splash } = await sanityFetch({
+    query: SPLASH_QUERY,
+    stega: false,
+  });
+  const splashImages = (splash?.images ?? []).flatMap((img) =>
+    img?.url ? [{ url: img.url, width: img.width ?? 1, height: img.height ?? 1 }] : [],
+  );
 
   return (
     <ViewTransitions>
@@ -113,13 +122,19 @@ export default async function RootLayout({
           </>
         )}
         {/* Basic entrance animation, first visit / refresh only — see component comment. */}
-        <EntranceOverlay />
+        <EntranceOverlay
+          images={splashImages}
+          text={splash?.splashText}
+          enterLabel={splash?.splashEnterLabel}
+        />
         {/* Dev aid: Option/Alt + G toggles a red grid overlay to check layout against the column grid. */}
         <GridOverlay />
         {/* Test aid: add ?fog-hover to any URL for the sauna fog over the site (?fog-hover=off to stop). Loads nothing unless switched on. */}
         <FogHoverOverlay />
         {/* Floating, fixed "70°C" wordmark — first piece of the header. */}
         <FloatingLogo />
+        {/* Home: flips the logo / header items to black over white slides. */}
+        <OnWhiteDetector />
         {/* The <Toaster> component is responsible for rendering toast notifications used in /app/client-utils.ts and /app/components/DraftModeToast.tsx */}
         <Toaster />
         {isDraftMode && (

@@ -1,40 +1,105 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import s from "./entrance-overlay.module.css";
 import { renderTextLines, splitTextLines } from "../utils/text-lines";
 import { FloatingLogo } from "./floating-logo";
+import { DEFAULT_TRAIL, SplashTrail, type SplashImage, type TrailConfig } from "./splash-trail";
+import { SplashTrailControls, parseTrail } from "./splash-trail-controls";
 
-// Basic full-screen intro — mounted once in the root layout, so (per how
-// the App Router works) its mount effect only fires on a real browser
-// navigation: the first visit or a refresh. Clicking an internal <Link>
-// never remounts the root layout, so this deliberately does NOT replay
-// on ordinary in-app navigation, only on the two cases asked for.
-//
-// Every load (first visit or a refresh) plays the word-by-word reveal,
-// then an underlined "Enter Site" button fades in after the last word.
-// The overlay stays up until the visitor clicks it (no timeout), then
-// fades out.
-const SENTENCE =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas tristique posuere velit, et feugiat lacus tempor non.";
-// Lines of words (utils/text-lines.tsx), so a "\n" in the sentence -
-// or a Sanity field swapped in later - keeps its line breaks.
-const { lines: LINES, wordCount: WORD_COUNT } = splitTextLines(SENTENCE);
+// Marks the site as entered (html[data-entered] + a "70oc:entered" event):
+// the fog overlay waits for this before its idle timer starts.
+function markEntered() {
+  document.documentElement.setAttribute("data-entered", "");
+  window.dispatchEvent(new Event("70oc:entered"));
+}
 
-const WORD_STAGGER_MS = 54; // delay between each word starting its reveal
-const WORD_REVEAL_MS = 600; // must match .word's transition duration in the CSS
-const BUTTON_DELAY_MS = 200; // pause after the last word lands, before the button appears
-const FADE_MS = 780; // must match .overlay's transition duration in the CSS below
-// On exit the text fades first, at half the background's duration, then
-// the background fades. Must match .content's transition and .overlay's
-// transition-delay in the CSS.
-const TEXT_FADE_MS = FADE_MS / 2;
-// Time from the reveal starting until the last word has fully landed.
-const REVEAL_TOTAL_MS = (WORD_COUNT - 1) * WORD_STAGGER_MS + WORD_REVEAL_MS;
+// Cursor trail settings: saved in this browser when tuned with ?trail.
+const TRAIL_STORAGE_KEY = "70oc-splash-trail";
 
-export function EntranceOverlay() {
+// ============================================================
+// SPLASH SETTINGS: tweak the Enter Site splash here.
+// The sentence and button label are edited in Studio
+// (Site Settings > Entrance Splash Text / Label); the values below are
+// only used when those are empty. Cursor trail images are in Site
+// Settings > Entrance Splash Gallery, and the trail's own settings in the
+// panel at /?trail.
+// ============================================================
+export const SPLASH = {
+  // Copy fallbacks
+  text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas tristique posuere velit, et feugiat lacus tempor non.",
+  enterLabel: "Enter Site",
+
+  // Look
+  background: "#000",
+  textColor: "#fff",
+  /** sentence width on desktop, in grid columns (of 18) */
+  textColumnsDesktop: 14,
+  /** CSS font size; var(--font-size) is the site's body size (14px desktop, 12px mobile) */
+  textSize: "var(--font-size)",
+
+  // Reveal
+  /** ms between each word starting to appear */
+  wordStaggerMs: 54,
+  /** ms each word (and the logo / Enter Site) takes to appear */
+  wordRevealMs: 600,
+  /** px each word rises as it appears */
+  risePx: 20,
+  /** ms after the last word before Enter Site appears */
+  enterDelayMs: 200,
+
+  // Exit (after clicking Enter Site)
+  /** ms for the text to fade out */
+  textFadeMs: 390,
+  /** ms for the black background to fade out, after the text */
+  backgroundFadeMs: 780,
+};
+// ============================================================
+
+// Mounted once in the root layout, so it plays on a real page load (first
+// visit or refresh) but not on in-app navigation. Plays the word-by-word
+// reveal, then Enter Site fades in; it stays up until clicked.
+
+export function EntranceOverlay({
+  images = [],
+  text,
+  enterLabel,
+}: {
+  images?: SplashImage[];
+  /** Site Settings > Entrance Splash Text */
+  text?: string | null;
+  /** Site Settings > Entrance Splash Label */
+  enterLabel?: string | null;
+}) {
+  // Lines of words (utils/text-lines.tsx), so line breaks in the text are kept.
+  const { lines, wordCount } = useMemo(
+    () => splitTextLines(text?.trim() || SPLASH.text),
+    [text],
+  );
+  const revealTotalMs = Math.max(0, wordCount - 1) * SPLASH.wordStaggerMs + SPLASH.wordRevealMs;
   const pathname = usePathname();
+  const [trail, setTrail] = useState<TrailConfig>(DEFAULT_TRAIL);
+  const [showTrailControls, setShowTrailControls] = useState(false);
+  const trailLoaded = useRef(false);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(TRAIL_STORAGE_KEY);
+      if (saved) setTrail(parseTrail(JSON.parse(saved), DEFAULT_TRAIL));
+    } catch {
+      /* ignore */
+    }
+    trailLoaded.current = true;
+    setShowTrailControls(new URLSearchParams(window.location.search).has("trail"));
+  }, []);
+  useEffect(() => {
+    if (!trailLoaded.current) return;
+    try {
+      localStorage.setItem(TRAIL_STORAGE_KEY, JSON.stringify(trail));
+    } catch {
+      /* ignore */
+    }
+  }, [trail]);
   const [visible, setVisible] = useState(true);
   const [revealed, setRevealed] = useState(false);
   const [hiding, setHiding] = useState(false);
@@ -44,13 +109,17 @@ export function EntranceOverlay() {
   const isStudio = pathname.startsWith("/studio");
 
   useEffect(() => {
-    if (isStudio) return;
+    if (isStudio) {
+      markEntered();
+      return;
+    }
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
     if (prefersReducedMotion) {
       setVisible(false);
+      markEntered();
       return;
     }
 
@@ -79,7 +148,7 @@ export function EntranceOverlay() {
     if (!hiding) return;
     const removeTimer = setTimeout(
       () => setVisible(false),
-      TEXT_FADE_MS + FADE_MS,
+      SPLASH.textFadeMs + SPLASH.backgroundFadeMs,
     );
     return () => clearTimeout(removeTimer);
   }, [hiding]);
@@ -87,14 +156,36 @@ export function EntranceOverlay() {
   if (isStudio || !visible) return null;
 
   return (
-    <div className={s.overlay} data-hiding={hiding}>
+    <div
+      className={s.overlay}
+      data-hiding={hiding}
+      style={
+        {
+          "--splash-bg": SPLASH.background,
+          "--splash-color": SPLASH.textColor,
+          "--splash-columns": SPLASH.textColumnsDesktop,
+          "--splash-text-size": SPLASH.textSize,
+          "--splash-word": `${SPLASH.wordRevealMs}ms`,
+          "--splash-rise": `${SPLASH.risePx}px`,
+          "--splash-text-fade": `${SPLASH.textFadeMs}ms`,
+          "--splash-bg-fade": `${SPLASH.backgroundFadeMs}ms`,
+        } as React.CSSProperties
+      }
+    >
+      {/* Images trailing the cursor (Site Settings > Entrance Splash
+          Gallery), under the text, Enter Site and logo. Stops once Enter
+          Site is clicked. */}
+      <SplashTrail images={images} config={trail} active={!hiding} />
+      {showTrailControls && !hiding && (
+        <SplashTrailControls config={trail} setConfig={setTrail} imageCount={images.length} />
+      )}
       {/* The 70oC mark fades in once the last line has landed, in exactly
           its homepage position, so it hands straight over to the real
           logo underneath as the splash fades away. */}
       <div
         className={s.logo}
         data-revealed={revealed}
-        style={{ transitionDelay: `${REVEAL_TOTAL_MS}ms` }}
+        style={{ transitionDelay: `${revealTotalMs}ms` }}
       >
         <FloatingLogo decorative />
       </div>
@@ -102,10 +193,10 @@ export function EntranceOverlay() {
           (absolutely positioned) so it doesn't shift the sentence up. */}
       <div className={s.content} data-hiding={hiding}>
       <p className={s.text} data-revealed={revealed} aria-hidden="true">
-        {renderTextLines(LINES, (word) => (
+        {renderTextLines(lines, (word) => (
           <span
             className={s.word}
-            style={{ transitionDelay: `${word.index * WORD_STAGGER_MS}ms` }}
+            style={{ transitionDelay: `${word.index * SPLASH.wordStaggerMs}ms` }}
           >
             {word.text}
           </span>
@@ -115,9 +206,10 @@ export function EntranceOverlay() {
         type="button"
         className={s.enter}
         data-revealed={revealed}
-        style={{ transitionDelay: `${REVEAL_TOTAL_MS + BUTTON_DELAY_MS}ms` }}
+        style={{ transitionDelay: `${revealTotalMs + SPLASH.enterDelayMs}ms` }}
         onClick={() => {
           setHiding(true);
+          markEntered();
           // Cues the home sections' entrance (thumbnails 1, 2, 3, then
           // the title, see anchor-carousel-section.module.css). Cleared
           // once it has played so later visits to Home don't replay it.
@@ -127,7 +219,7 @@ export function EntranceOverlay() {
         }}
         disabled={hiding}
       >
-        Enter Site
+        {enterLabel?.trim() || SPLASH.enterLabel}
       </button>
       </div>
     </div>

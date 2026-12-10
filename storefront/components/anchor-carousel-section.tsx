@@ -124,7 +124,12 @@ export function AnchorCarouselSection({
       {images.map((image, i) => {
         if (i === 1) {
           return (
-            <div key={i} className={`${s.slide} ${s.slideWhite}`} data-active={i === activeIndex}>
+            <div
+              key={i}
+              className={`${s.slide} ${s.slideWhite}`}
+              data-active={i === activeIndex}
+              data-white-slide
+            >
               {/* Centered on the grid rather than the viewport, so it
                   lines up with everything else built on --grid-columns
                   (footer, floating logo, etc.) — spans a fixed number of

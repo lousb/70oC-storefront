@@ -106,13 +106,13 @@ export function FogControls({ title, preset, setPreset, groups, defaults, onStea
   return (
     <aside className={s.panel} data-open={open} data-lenis-prevent data-fog-ignore>
       <div className={s.bar}>
-        <span>{title}</span>
+        <span className={s.barTitle}>{title}</span>
         <span className={s.barButtons}>
-          <button type="button" onClick={() => setOpen((o) => !o)}>
+          <button type="button" className={s.pill} onClick={() => setOpen((o) => !o)}>
             {open ? "Hide" : "Controls"}
           </button>
           {onClose && (
-            <button type="button" onClick={onClose} aria-label="Turn fog off">
+            <button type="button" className={s.pill} onClick={onClose} aria-label="Turn fog off">
               Off
             </button>
           )}
@@ -121,71 +121,67 @@ export function FogControls({ title, preset, setPreset, groups, defaults, onStea
 
       {open && (
         <div className={s.body}>
-          <div className={s.actions}>
-            <button type="button" onClick={onSteam}>Steam now</button>
-            <button type="button" onClick={onClear}>Clear</button>
+          <div className={s.buttonRow}>
+            <button type="button" className={s.pill} onClick={onSteam}>Steam now</button>
+            <button type="button" className={s.pill} onClick={onClear}>Clear</button>
             {actions}
           </div>
 
-          <label className={s.text}>
-            <span>Preset name</span>
-            <input value={preset.name} onChange={(e) => setPreset((p) => ({ ...p, name: e.target.value }))} />
-          </label>
-
-          <div className={s.actions}>
-            <button type="button" onClick={exportFile}>Export JSON</button>
-            <button type="button" onClick={() => fileRef.current?.click()}>Import JSON</button>
-            <button type="button" onClick={copyJson}>Copy</button>
-            <button type="button" onClick={pasteJson}>Paste</button>
-            <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onFile} />
-          </div>
-
           {groups.map((group) => (
-            <fieldset key={group.title} className={s.group}>
-              <legend>{group.title}</legend>
+            <Section key={group.title} title={group.title}>
               {group.toggles?.map(({ key, label }) => (
-                <label key={key} className={s.checkRow}>
-                  <input
-                    type="checkbox"
-                    checked={!!preset.fog[key]}
-                    onChange={(e) => setFog(key, e.target.checked as never)}
-                  />
-                  <span>{label}</span>
-                </label>
+                <FogToggle
+                  key={key}
+                  label={label}
+                  checked={!!preset.fog[key]}
+                  onChange={(v) => setFog(key, v as never)}
+                />
               ))}
-              {group.sliders.map(({ key, label, min, max, step }) => {
-                const value = preset.fog[key] as number;
-                return (
-                  <label key={key} className={s.row}>
-                    <span className={s.label}>
-                      {label}
-                      <em>{fmt(value, step)}</em>
-                    </span>
-                    <input
-                      type="range"
-                      min={min}
-                      max={max}
-                      step={step}
-                      value={value}
-                      onChange={(e) => setFog(key, Number(e.target.value) as never)}
-                    />
-                  </label>
-                );
-              })}
+              {group.sliders.map(({ key, label, min, max, step }) => (
+                <FogSlider
+                  key={key}
+                  label={label}
+                  min={min}
+                  max={max}
+                  step={step}
+                  value={preset.fog[key] as number}
+                  onChange={(v) => setFog(key, v as never)}
+                />
+              ))}
               {group.title === "Steam" && (
-                <label className={s.colorRow}>
-                  <span>Steam colour</span>
-                  <input type="color" value={preset.fog.steamColor} onChange={(e) => setFog("steamColor", e.target.value)} />
-                </label>
+                <div className={s.field}>
+                  <span className={s.fieldLabel}>Steam colour</span>
+                  <label className={s.colorField}>
+                    <input
+                      type="color"
+                      value={preset.fog.steamColor}
+                      onChange={(e) => setFog("steamColor", e.target.value)}
+                    />
+                    <span>{preset.fog.steamColor.toUpperCase()}</span>
+                  </label>
+                </div>
               )}
-            </fieldset>
+            </Section>
           ))}
 
           {children}
 
-          <div className={s.actions}>
+          <Section title="Preset">
+            <div className={s.field}>
+              <span className={s.fieldLabel}>Name</span>
+              <input
+                className={s.textField}
+                value={preset.name}
+                onChange={(e) => setPreset((p) => ({ ...p, name: e.target.value }))}
+              />
+            </div>
+            <div className={s.buttonRow}>
+              <button type="button" className={s.pill} onClick={copyJson}>Copy</button>
+              <button type="button" className={s.pill} onClick={pasteJson}>Paste</button>
+            </div>
             <button
               type="button"
+              className={`${s.pill} ${s.wide}`}
               onClick={() => {
                 setPreset(defaults());
                 flash("Reset to defaults");
@@ -193,11 +189,100 @@ export function FogControls({ title, preset, setPreset, groups, defaults, onStea
             >
               Reset to defaults
             </button>
-          </div>
+          </Section>
+
           <p className={s.hint}>Option/Alt + F hides this panel</p>
+        </div>
+      )}
+      {open && (
+        // Pinned under the scrolling settings so it's always in view.
+        <div className={s.footerRow}>
+          <button type="button" className={s.secondary} onClick={() => fileRef.current?.click()}>
+            Import
+          </button>
+          <button type="button" className={s.primary} onClick={exportFile}>
+            Export
+          </button>
+          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onFile} />
         </div>
       )}
       {status && <p className={s.status}>{status}</p>}
     </aside>
+  );
+}
+
+/** Collapsible section: bold title + chevron. */
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <section className={s.section}>
+      <button
+        type="button"
+        className={s.sectionHead}
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+      >
+        <span>{title}</span>
+        <svg className={s.chevron} data-open={open} viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+        </svg>
+      </button>
+      {open && <div className={s.sectionBody}>{children}</div>}
+    </section>
+  );
+}
+
+/** Label above, thick rounded track with value on the right. */
+export function FogSlider({
+  label,
+  min,
+  max,
+  step,
+  value,
+  onChange,
+}: {
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
+  return (
+    <label className={s.slider}>
+      <span className={s.fieldLabel}>{label}</span>
+      <span className={s.sliderRow}>
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          style={{ ["--pct" as string]: `${Math.min(100, Math.max(0, pct))}%` }}
+          onChange={(e) => onChange(Number(e.target.value))}
+        />
+        <span className={s.sliderValue}>{fmt(value, step)}</span>
+      </span>
+    </label>
+  );
+}
+
+/** Uppercase label left, switch right. */
+export function FogToggle({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <label className={s.toggle}>
+      <span className={s.fieldLabel}>{label}</span>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className={s.switch} aria-hidden="true" />
+    </label>
   );
 }

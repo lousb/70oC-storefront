@@ -17,7 +17,14 @@ const STORAGE_KEY = "70oc-fog-hover-site";
 const Z_INDEX = 450;
 const siteDefaults = () => defaultPreset(false);
 
-export default function FogHoverSite({ onClose }: { onClose: () => void }) {
+export default function FogHoverSite({
+  onClose,
+  showControls = false,
+}: {
+  onClose: () => void;
+  /** Controls panel only with ?fog-hover in the address. */
+  showControls?: boolean;
+}) {
   const [preset, setPreset] = useState<FogPreset>(siteDefaults);
   const fogRef = useRef<SaunaFog | null>(null);
   const loadedRef = useRef(false);
@@ -57,6 +64,8 @@ export default function FogHoverSite({ onClose }: { onClose: () => void }) {
     fogRef.current?.setConfig(preset.fog);
     savePreset(STORAGE_KEY, preset);
   }, [preset]);
+
+  if (!showControls) return null;
 
   return (
     <FogControls

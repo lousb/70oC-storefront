@@ -28,6 +28,34 @@ export const settings = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "splashText",
+      title: "Entrance Splash Text",
+      description: "The sentence on the Enter Site splash. Line breaks are kept.",
+      type: "text",
+      rows: 3,
+    }),
+    defineField({
+      name: "splashEnterLabel",
+      title: "Entrance Splash Label",
+      description: 'The button that enters the site. Defaults to "Enter Site".',
+      type: "string",
+    }),
+    defineField({
+      name: "splashGallery",
+      title: "Entrance Splash Gallery",
+      description:
+        "Images that trail behind the cursor on the Enter Site splash, in this order (drag to reorder).",
+      type: "array",
+      of: [
+        {
+          type: "image",
+          options: { hotspot: true },
+          fields: [defineField({ name: "alt", title: "Alt text", type: "string" })],
+        },
+      ],
+      options: { layout: "grid" },
+    }),
+    defineField({
       name: "defaultProductInformation",
       description: "These fields show on every product page unless overwritten",
       type: "array",

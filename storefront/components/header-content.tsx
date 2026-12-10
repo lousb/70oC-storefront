@@ -122,6 +122,7 @@ function DesktopNav() {
           href={href}
           className={s.navLink}
           data-active={isLinkActive(pathname, href)}
+          data-adapt
         >
           {label}
         </Link>
@@ -234,6 +235,7 @@ function MobileTriggers({
       <button
         type="button"
         className={s.mobileTriggerLeft}
+        data-adapt
         onClick={isMenuOpen ? close : openMenu}
         aria-expanded={isMenuOpen}
         aria-label={isMenuOpen ? "Close menu" : "Open menu"}
@@ -244,6 +246,7 @@ function MobileTriggers({
       <button
         type="button"
         className={s.mobileTriggerRight}
+        data-adapt
         onClick={isCartOpen ? close : openCart}
         aria-expanded={isCartOpen}
         aria-label={isCartOpen ? "Close cart" : "Open cart"}
@@ -266,13 +269,13 @@ function MobileTriggers({
 
 function SydneyClock() {
   const display = useSydneyClock();
-  return <p className={s.clock}>{display ?? " "}</p>;
+  return <p className={s.clock} data-adapt>{display ?? " "}</p>;
 }
 
 function SydneyWeather() {
   const temp = useSydneyTemperature();
   return (
-    <p className={s.weather}>
+    <p className={s.weather} data-adapt>
       {temp === null ? " " : `Temperature ${temp}°C`}
     </p>
   );
@@ -292,7 +295,7 @@ export function HeaderContent({
   return (
     <ProductAnchorsProvider value={productAnchors}>
     <div className={s.layer} aria-hidden={false}>
-      <p className={`${s.description} ${s.desktopOnly}`}>{description}</p>
+      <p className={`${s.description} ${s.desktopOnly}`} data-adapt>{description}</p>
 
       <div className={s.mobileOnly}>
         <MobileTriggers description={description} infoLinks={footerInfoLinks} />

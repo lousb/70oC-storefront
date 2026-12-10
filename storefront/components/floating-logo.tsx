@@ -23,19 +23,40 @@ import s from "./floating-logo.module.css";
 //
 // This is only the logo — the rest of the header (nav, cart, links) is
 // untouched and handled separately in <Header/>.
+// Each glyph's own width / height (from its SVG viewBox).
+const RATIOS: Record<string, string> = {
+  "/logo/7.svg": "56 / 85",
+  "/logo/0.svg": "83 / 87",
+  "/logo/oc.svg": "143 / 87",
+};
+
 export function FloatingLogo({ decorative = false }: { decorative?: boolean } = {}) {
   // `decorative`: a non-interactive copy (plain spans, no links) for the
   // entrance splash, which shows the mark in its exact homepage position.
+  //
+  // Each glyph is a box shaped by its SVG (CSS mask), filled white. On
+  // Home it turns black on its own over an anchor's white slide
+  // (data-adapt, see components/on-white-detector.tsx); elsewhere the
+  // layer's difference blend handles it.
+  const Mark = ({ src }: { src: string }) => (
+    <span
+      data-adapt
+      className={`${s.icon} ${s.glyph}`}
+      style={{
+        aspectRatio: RATIOS[src],
+        maskImage: `url(${src})`,
+        WebkitMaskImage: `url(${src})`,
+      }}
+    />
+  );
   const Glyph = ({ className, src }: { className: string; src: string }) =>
     decorative ? (
       <span className={`${s.hit} ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" className={s.icon} />
+        <Mark src={src} />
       </span>
     ) : (
       <Link href="/" aria-label="70oC — Home" className={`${s.hit} ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" className={s.icon} />
+        <Mark src={src} />
       </Link>
     );
 

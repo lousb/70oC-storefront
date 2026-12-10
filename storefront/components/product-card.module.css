@@ -38,6 +38,33 @@
   filter: invert(1);
 }
 
+/* 2 or 3 hover icons: the same square the single icon fills (80% of the
+   card's width, centred), with the icons stacked top to bottom, each
+   1/count of its height, spread top to bottom (space-between) and centred horizontally. */
+.hoverIcons {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 80%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hoverIcons img {
+  display: block;
+  /* Leaves a 10% gap between icons (space-between spreads it), so they
+     never touch: 2 icons 45% each, 3 icons ~27% each. */
+  height: calc((100% - 10% * (var(--icon-count, 2) - 1)) / var(--icon-count, 2));
+  width: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: invert(1);
+}
+
 /* Mouse/trackpad only: a tap on a touch screen never shows it (no
    sticky hover, no focus state from the tap). */
 @media (hover: hover) and (pointer: fine) {

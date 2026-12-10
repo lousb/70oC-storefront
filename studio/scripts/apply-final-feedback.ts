@@ -43,6 +43,10 @@
  * Accessories) and links each to the shop filtered by it, if the footer
  * has no category links yet. Edit the copy in Studio under Legal Pages.
  *
+ * Splash gallery: if Site Settings > Entrance Splash Gallery is empty,
+ * fills it with the Home sections' photos (Image 1 / Image 3), so the
+ * Enter Site cursor trail has something to show. Swap them in Studio.
+ *
  * Not covered (needs artwork from 70oC): custom Hover Images, mobile
  * slide images.
  */
@@ -585,8 +589,48 @@ async function reportFooter() {
   }
 }
 
+async function seedSplashGallery() {
+  const sections = await client.fetch<{ a?: string; b?: string }[] | null>(
+    `coalesce(*[_id == "home"][0], *[_id == "drafts.home"][0]).sections[]{"a": image1.asset._ref, "b": image3.asset._ref}`,
+    {},
+    { perspective: "raw" },
+  );
+  const images = [
+    ...new Set((sections ?? []).flatMap((sec) => [sec.a, sec.b]).filter((r): r is string => !!r)),
+  ];
+  const settings = await client.fetch<{ _id: string; count: number }[]>(
+    `*[_type == "settings"]{_id, "count": count(splashGallery)}`,
+    {},
+    { perspective: "raw" },
+  );
+  const targets = settings.filter((d) => !d.count);
+  if (!targets.length) {
+    console.log(settings.length ? "· Splash gallery already has images, left as is" : "! Site Settings not found");
+    return;
+  }
+  if (!images.length) {
+    console.log("! Splash gallery: no Home section photos to use yet, add images in Studio");
+    return;
+  }
+  const tx = client.transaction();
+  for (const doc of targets) {
+    tx.patch(doc._id, (p) =>
+      p.set({
+        splashGallery: images.map((ref) => ({
+          _type: "image",
+          _key: key(),
+          asset: { _type: "reference", _ref: ref },
+        })),
+      }),
+    );
+  }
+  await tx.commit();
+  console.log(`✓ Splash gallery filled with ${images.length} Home section photos`);
+}
+
 async function run() {
   await createLegalPages();
+  await seedSplashGallery();
   await createAnchorIcons();
   await updateAnchors();
 
@@ -608,9 +652,13 @@ async function run() {
     )) ?? [];
   const label = (s: Section) => s.anchorName?.trim() || titleCase(s.sectionName ?? "");
 
-  const docs = await client.fetch<{ _id: string; slug: string; hasIcon: boolean }[]>(
+  const docs = await client.fetch<
+    { _id: string; slug: string; hasIcons: boolean; legacyIcon: string | null }[]
+  >(
     `*[_type == "product" && store.slug.current in $slugs]{
-      _id, "slug": store.slug.current, "hasIcon": defined(anchorIcon._ref)
+      _id, "slug": store.slug.current,
+      "hasIcons": count(anchorIcons) > 0,
+      "legacyIcon": anchorIcon._ref
     }`,
     { slugs: PRODUCTS.map((p) => p.slug) },
     { perspective: "raw" },
@@ -641,8 +689,15 @@ async function run() {
         if (section?.sectionName) patch = patch.set({ category: section.sectionName });
         if (!product.anchor) patch = patch.unset(["category"]);
         patch = patch.unset(["hoverIcon"]);
-        if (iconDoc && !doc.hasIcon) {
-          patch = patch.set({ anchorIcon: { _type: "reference", _ref: iconDoc } });
+        // Hover Icons (up to 3): if empty, carry over the old single
+        // pick, or else use the anchor's icon.
+        if (!doc.hasIcons) {
+          const ref = doc.legacyIcon ?? iconDoc;
+          if (ref) {
+            patch = patch.set({
+              anchorIcons: [{ _type: "reference", _key: key(), _ref: ref }],
+            });
+          }
         }
         return patch;
       });

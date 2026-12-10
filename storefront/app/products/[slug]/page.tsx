@@ -115,7 +115,9 @@ export default async function Page(props: Props) {
   const categoryIcon = anchorIcon(anchors, cleanCategory);
   // Large rotating icon in the centre of the page: the product's own Studio
   // "Hover Icon". Empty means no icon there at all.
-  const floatingIconSrc = productPage?.hoverIconUrl ?? null;
+  const floatingIconSrcs = (productPage?.hoverIconUrls ?? []).filter(
+    (u): u is string => !!u,
+  );
 
   // Related Products (Sanity, max 3) -> icon row under Add To Cart. The
   // query already drops refs with no slug/category; stegaClean because
@@ -351,7 +353,7 @@ export default async function Page(props: Props) {
                 reviews={reviews}
               />
             }
-            floatingIconSrc={floatingIconSrc}
+            floatingIconSrcs={floatingIconSrcs}
           />
         </div>
       </ProductProvider>

@@ -259,3 +259,15 @@
 .menuInfoLinks a:hover {
   text-decoration: none;
 }
+
+
+/* Home: each header element (byline, each nav item, clock, temperature,
+   mobile triggers) turns black on its own while it's over an anchor's
+   white second slide (data-on-white, set in header-content.tsx). */
+.layer [data-adapt] {
+  transition: color 0.3s ease;
+}
+
+:global(body:has([data-home-page]):not(:has([aria-modal="true"]))) .layer [data-on-white="true"] {
+  color: #000;
+}

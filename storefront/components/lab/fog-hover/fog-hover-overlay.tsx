@@ -1,13 +1,15 @@
 "use client";
 
-// Turns the sauna fog on over the real site for testing.
+// The sauna fog over the real site. On for every visitor on every page
+// (not /studio or /lab).
 //
-//   any-page?fog-hover       turn it on (stays on while you browse, this tab only)
-//   any-page?fog-hover=off   turn it off (or press "Off" in the panel)
+//   any-page?fog-hover       also shows the controls panel
+//   any-page?fog-hover=off   turns the fog off (this tab only), and
+//                            "Off" in the panel does the same
 //
 // It sits over the page content but under the header, logo and cart.
-// The fog code (and three.js) is only downloaded once it's switched on,
-// so normal visitors never load it. Not shown on /studio or /lab pages.
+// The fog code (and three.js) loads after the page, so it doesn't hold up
+// the first paint.
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
@@ -15,37 +17,56 @@ import { useEffect, useState } from "react";
 
 const FogHoverSite = dynamic(() => import("./fog-hover-site"), { ssr: false });
 
-const SESSION_KEY = "70oc-fog-hover-on";
+const OFF_KEY = "70oc-fog-hover-off";
+const OLD_ON_KEY = "70oc-fog-hover-on";
 const OFF_VALUES = ["off", "0", "false", "no"];
 
 export function FogHoverOverlay() {
   const pathname = usePathname();
   const [active, setActive] = useState(false);
+  const [showControls, setShowControls] = useState(false);
+  // Waits for "Enter Site" (entrance-overlay.tsx), so the idle timer only
+  // starts once the visitor is actually on the site, not on the splash.
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (document.documentElement.hasAttribute("data-entered")) {
+      setEntered(true);
+      return;
+    }
+    const onEnter = () => setEntered(true);
+    window.addEventListener("70oc:entered", onEnter);
+    return () => window.removeEventListener("70oc:entered", onEnter);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    let on = false;
+    let off = false;
     try {
-      on = sessionStorage.getItem(SESSION_KEY) === "1";
+      sessionStorage.removeItem(OLD_ON_KEY);
+      off = sessionStorage.getItem(OFF_KEY) === "1";
     } catch {
       /* ignore */
     }
+    let controls = false;
     if (params.has("fog-hover")) {
-      on = !OFF_VALUES.includes((params.get("fog-hover") ?? "").toLowerCase());
+      const value = (params.get("fog-hover") ?? "").toLowerCase();
+      off = OFF_VALUES.includes(value);
+      controls = !off;
       try {
-        if (on) sessionStorage.setItem(SESSION_KEY, "1");
-        else sessionStorage.removeItem(SESSION_KEY);
+        if (off) sessionStorage.setItem(OFF_KEY, "1");
+        else sessionStorage.removeItem(OFF_KEY);
       } catch {
         /* ignore */
       }
     }
-    if (pathname.startsWith("/studio") || pathname.startsWith("/lab")) on = false;
-    setActive(on);
+    const excluded = pathname.startsWith("/studio") || pathname.startsWith("/lab");
+    setActive(!off && !excluded);
+    setShowControls(controls);
   }, [pathname]);
 
   const turnOff = () => {
     try {
-      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.setItem(OFF_KEY, "1");
     } catch {
       /* ignore */
     }
@@ -57,5 +78,5 @@ export function FogHoverOverlay() {
     setActive(false);
   };
 
-  return active ? <FogHoverSite onClose={turnOff} /> : null;
+  return active && entered ? <FogHoverSite onClose={turnOff} showControls={showControls} /> : null;
 }

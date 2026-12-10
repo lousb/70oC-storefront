@@ -154,6 +154,20 @@ export const SETTINGS_QUERY = defineQuery(`
     },
   }`);
 
+// Enter Site splash (Site Settings): sentence, button label and the
+// cursor trail images.
+export const SPLASH_QUERY = defineQuery(`
+  coalesce(*[_id == "settings"][0], *[_type == "settings"] | order(_updatedAt desc)[0]){
+    splashText,
+    splashEnterLabel,
+    "images": splashGallery[defined(asset)]{
+      "url": asset->url,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
+    }
+  }
+`);
+
 export const HOME_QUERY = defineQuery(`
   *[_type == 'home' ][0]{
     _type,
@@ -248,7 +262,12 @@ export const ALL_PRODUCTS_QUERY = defineQuery(`
     "productCategory": productCategory->title,
     "hoverImage": hoverImage{asset, crop, hotspot, "lqip": asset->metadata.lqip},
     "imageLqip": gallery[0].media.image.asset->metadata.lqip,
-    "hoverIconUrl": anchorIcon->image.asset->url,
+    // Hover Icons (up to 3), falling back to the legacy single pick.
+    "hoverIconUrls": select(
+      count(anchorIcons[defined(@->image.asset)]) > 0 => anchorIcons[defined(@->image.asset)]->image.asset->url,
+      defined(anchorIcon->image.asset) => [anchorIcon->image.asset->url],
+      []
+    ),
     // Same within-category numbering as PRODUCT_QUERY's categoryPosition
     // (oldest first), so cards and the product page show the same "001".
     "categoryPosition": select(
@@ -319,7 +338,12 @@ export const PRODUCT_QUERY = defineQuery(`
     productInformation,
     productName,
     category,
-    "hoverIconUrl": anchorIcon->image.asset->url,
+    // Hover Icons (up to 3), falling back to the legacy single pick.
+    "hoverIconUrls": select(
+      count(anchorIcons[defined(@->image.asset)]) > 0 => anchorIcons[defined(@->image.asset)]->image.asset->url,
+      defined(anchorIcon->image.asset) => [anchorIcon->image.asset->url],
+      []
+    ),
     // "Pressure 001": this product's 1-based position within its own
     // category, oldest first (by creation date in Sanity, i.e. when it
     // first synced from Shopify). Products deleted in Shopify don't count.
