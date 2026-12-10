@@ -185,7 +185,7 @@ export const HOME_QUERY = defineQuery(`
 // Editable name + icon (Anchor Icon document) for the 6 anchors, keyed by their permanent
 // section ID (sectionName, e.g. "PRESSURE"), in the editor's Home order.
 export const ANCHOR_NAMES_QUERY = defineQuery(`
-  *[_type == 'home'][0].sections[]{sectionName, anchorName, icon, "iconUrl": anchorIcon->image.asset->url}
+  *[_type == 'home'][0].sections[]{sectionName, anchorName, icon, "iconUrl": anchorIcon->image.asset->url, "iconFile": anchorIcon->image.asset->originalFilename}
 `);
 
 export const SHOP_QUERY = defineQuery(`

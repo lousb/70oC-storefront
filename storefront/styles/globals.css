@@ -335,8 +335,14 @@ mux-player {
 @media (max-width: 768px) {
   /* Room at the end of the page so the fixed bar never covers the
      last bit of the footer. */
-  body:has([data-mobile-cart-bar]) {
+  /* Was body padding, which showed the white body as a bar between the
+     black footer and the cart bar. Now the footer itself (black) takes
+     the extra room: its own 104px (footer.module.css) + the bar. */
+  /* body:has([data-mobile-cart-bar]) {
     padding-bottom: calc(var(--mobile-cart-btn-h) + 40px + env(safe-area-inset-bottom));
+  } */
+  body:has([data-mobile-cart-bar]) footer {
+    padding-bottom: calc(104px + var(--mobile-cart-btn-h) + 40px + env(safe-area-inset-bottom));
   }
 }
 

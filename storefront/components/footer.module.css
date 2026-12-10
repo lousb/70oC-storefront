@@ -172,14 +172,16 @@
      its own schedule via the inline transition-delay FooterIconRow sets
      per item, so they stagger in one after another instead of all at
      once. */
-  .iconLink {
+  /* Fade-in reveal off (Dec 2026): icons just sit at full opacity, as
+     in Set-Up-Components. */
+  /* .iconLink {
     opacity: 0;
     transition: opacity 0.6s ease;
   }
 
   .iconRowInView .iconLink {
     opacity: 1;
-  }
+  } */
 
   /* Three pairs of icons (left-aligned + right-aligned within a
      2-column cell), each pair separated by a 1-column gap, centered

@@ -40,7 +40,19 @@ export type Anchors = {
   ordered: string[];
 };
 
-function uploadedIcon(url: string): AnchorIcon {
+// An uploaded icon is the fine line art, which goes hairline and faint
+// at badge size (footer, product icon row, reviews). When the upload is
+// one of the six built-in designs (its file is named after it, e.g.
+// bloom.png), the matching crisp white badge SVG is used for the small
+// spots instead, so they match the Set-Up-Components footer. Any other
+// upload is used as is.
+const BADGE_SLUGS = ["pressure", "flow", "momentum", "repetition", "balance", "bloom"];
+
+function uploadedIcon(url: string, filename?: string | null): AnchorIcon {
+  const slug = filename?.replace(/\.[a-z0-9]+$/i, "").toLowerCase();
+  if (slug && BADGE_SLUGS.includes(slug)) {
+    return { src: url, badgeSrc: `/icons/categories/${slug}.svg`, badgeIsBlack: false };
+  }
   return { src: url, badgeSrc: url, badgeIsBlack: true };
 }
 
@@ -59,7 +71,7 @@ export async function getAnchors(): Promise<Anchors> {
     const name = section?.anchorName?.trim();
     const preset = section?.icon ? stegaClean(section.icon) : null;
     if (name) labels[key] = name;
-    if (section?.iconUrl) icons[key] = uploadedIcon(section.iconUrl);
+    if (section?.iconUrl) icons[key] = uploadedIcon(section.iconUrl, section.iconFile);
     else if (preset) icons[key] = builtInIcon(preset.toLowerCase());
   }
 

@@ -572,14 +572,13 @@ export function createSaunaFog({
 
   // ---- Touch: swipe a finger to wipe the glass ----
   // Pointer events get cancelled once the browser decides a swipe is a
-  // scroll, so touches are followed with touch events. A swipe that
-  // starts on fogged glass only wipes for its first TOUCH_LOCK_MS (no
-  // accidental scroll); after that it scrolls the page too, which then
-  // fades the fog out slowly (TOUCH_SCROLL_FADE_S). iOS won't hand a
-  // gesture back to native scrolling once it's been held, so that
-  // scrolling is done here, following the finger. Swipes on clear glass
-  // scroll natively as normal.
-  const TOUCH_LOCK_MS = 300;
+  // scroll, so touches are followed with touch events. While the glass is
+  // fogged every swipe only wipes, nothing scrolls, until the fog is gone:
+  // TOUCH_WIPE_MS of swiping clears it. Swipes on clear glass scroll
+  // natively as normal. (TOUCH_SCROLL_FADE_S: the slow fade if the page
+  // does get scrolled while fogged, e.g. a momentum scroll already
+  // running.)
+  const TOUCH_WIPE_MS = 500; // swiping this long clears the fog
   const TOUCH_SCROLL_FADE_S = 2.2;
   let touchStart = 0;
   let touchHeld = false; // this gesture started on fogged glass
@@ -606,10 +605,9 @@ export function createSaunaFog({
   const onTouchMove = (e: TouchEvent) => {
     if (!touchPoint(e)) return;
     const y = e.touches[0].clientY;
-    if (touchHeld && e.cancelable) {
-      e.preventDefault();
-      if (performance.now() - touchStart > TOUCH_LOCK_MS) scrollBy(0, touchLastY - y);
-    }
+    // Fogged glass: the swipe only ever wipes (no scrolling at all) until
+    // the fog is gone; TOUCH_WIPE_MS of swiping clears it.
+    if (touchHeld && e.cancelable) e.preventDefault();
     touchLastY = y;
     wake();
   };
@@ -662,8 +660,7 @@ export function createSaunaFog({
 
   // While the glass is fogged, native touch scrolling is switched off
   // outright (html[data-fog-touch-lock], styles/globals.css) as well as
-  // via preventDefault, so a swipe can't slip into a scroll; the swipe
-  // handler above does the scrolling after TOUCH_LOCK_MS.
+  // via preventDefault, so a swipe can't slip into a scroll.
   let touchLocked = false;
   const syncTouchLock = () => {
     const want = fogged();
@@ -718,7 +715,7 @@ export function createSaunaFog({
       if (!waiting) fog = Math.min(1, fog + dt / Math.max(0.01, config.fogInSeconds));
     } else if (fog > 0) {
       wiped = moving ? wiped + dt * 1000 : 0;
-      if (wiped >= config.wipeMs) startFade(config.clearSeconds);
+      if (wiped >= (lastInputTouch ? TOUCH_WIPE_MS : config.wipeMs)) startFade(config.clearSeconds);
     }
 
     renderer.setRenderTarget(null);
