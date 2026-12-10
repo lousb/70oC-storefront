@@ -1,0 +1,22 @@
+/* "Loading" beside the mouse during navigation (loading-cursor.tsx).
+   White with a difference blend, so it reads on any background. Above
+   everything, never catches the mouse. */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10003;
+  pointer-events: none;
+  color: #fff;
+  mix-blend-mode: difference;
+  font-size: var(--font-size);
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: transform;
+}
+
+.cursor[data-visible="true"] {
+  opacity: 1;
+}

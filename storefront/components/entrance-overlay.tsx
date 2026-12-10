@@ -32,8 +32,8 @@ export const SPLASH = {
   enterLabel: "Enter Site",
 
   // Look
-  background: "#000",
-  textColor: "#fff",
+  background: "#fff",
+  textColor: "#000",
   /** sentence width on desktop, in grid columns (of 18) */
   textColumnsDesktop: 14,
   /** CSS font size; var(--font-size) is the site's body size (14px desktop, 12px mobile) */

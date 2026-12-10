@@ -6,8 +6,9 @@ import { useEffect } from "react";
 // on <html>, before each navigation's view transition starts:
 //   data-nav-dir="forward" | "back"  so the motion runs the other way when
 //                                    going back (browser back button too)
-//   data-vt-to-home                  the destination is Home, where the
-//                                    header / logo don't use the
+//   data-vt-from-home / data-vt-to-home
+//                                    leaving / arriving at Home, where the
+//                                    header and logo don't use the
 //                                    difference blend
 // Renders nothing.
 export function NavDirection() {
@@ -16,11 +17,12 @@ export function NavDirection() {
     const stack: string[] = [location.pathname + location.search];
     let index = 0;
 
-    const mark = (dir: "forward" | "back", path: string) => {
+    const mark = (dir: "forward" | "back", path: string, fromPath: string) => {
       root.dataset.navDir = dir;
-      if (path === "/") root.setAttribute("data-vt-to-home", "");
-      else root.removeAttribute("data-vt-to-home");
+      root.toggleAttribute("data-vt-to-home", path === "/");
+      root.toggleAttribute("data-vt-from-home", fromPath === "/");
     };
+    const pathOf = (key: string | undefined) => (key ?? "").split("?")[0];
 
     // Link clicks: forward.
     const onClick = (e: MouseEvent) => {
@@ -31,22 +33,24 @@ export function NavDirection() {
       if (url.origin !== location.origin) return;
       const key = url.pathname + url.search;
       if (key === stack[index]) return;
+      const from = pathOf(stack[index]);
       stack.splice(index + 1, stack.length, key);
       index = stack.length - 1;
-      mark("forward", url.pathname);
+      mark("forward", url.pathname, from);
     };
 
     // Browser back / forward.
     const onPop = () => {
       const key = location.pathname + location.search;
+      const from = pathOf(stack[index]);
       if (stack[index - 1] === key) {
         index -= 1;
-        mark("back", location.pathname);
+        mark("back", location.pathname, from);
       } else if (stack[index + 1] === key) {
         index += 1;
-        mark("forward", location.pathname);
+        mark("forward", location.pathname, from);
       } else {
-        mark("back", location.pathname);
+        mark("back", location.pathname, from);
       }
     };
 

@@ -29,6 +29,7 @@ import { Footer } from "../components/footer";
 import { FloatingLogo } from "../components/floating-logo";
 import { OnWhiteDetector } from "../components/on-white-detector";
 import { NavDirection } from "../components/nav-direction";
+import { LoadingCursor } from "../components/loading-cursor";
 import { HeaderContent } from "../components/header-content";
 import localFont from 'next/font/local'
 import { CartProvider } from "./_cart/cart-context";
@@ -138,6 +139,10 @@ export default async function RootLayout({
         <OnWhiteDetector />
         {/* Tells the page transition which way to run (back / forward). */}
         <NavDirection />
+        {/* "Loading" beside the mouse while a page is loading. */}
+        <Suspense fallback={null}>
+          <LoadingCursor />
+        </Suspense>
         {/* The <Toaster> component is responsible for rendering toast notifications used in /app/client-utils.ts and /app/components/DraftModeToast.tsx */}
         <Toaster />
         {isDraftMode && (
