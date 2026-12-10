@@ -49,7 +49,7 @@ export function StoryQuestionBlock({ block, footnoteNumbers, className = "" }: S
           <>
             <sup className={s.fnRef}>({n})</sup>
             <span className={s.sidenote} aria-hidden="true">
-              <span className={s.sidenoteInner}>
+              <span className={s.sidenoteInner} data-reveal>
                 <span className={s.fnIndex}>{n}</span>
                 <span className={s.fnText}>{value.text}</span>
               </span>
@@ -78,7 +78,7 @@ export function StoryQuestionBlock({ block, footnoteNumbers, className = "" }: S
         // Mobile-only list under the answer (desktop uses the margin notes).
         <ol className={s.notesList}>
           {footnotes.map((f) => (
-            <li key={f._key} className={s.noteItem}>
+            <li key={f._key} className={s.noteItem} data-reveal>
               <span className={s.noteIndex}>{footnoteNumbers[f._key]}</span>
               <span className={s.noteText}>{f.text}</span>
             </li>

@@ -59,6 +59,11 @@
   color: #ffffff;
 }
 
+/* Page transition group (styles/globals.css). */
+.footer {
+  view-transition-name: page-footer;
+}
+
 .footer :global(a):hover {
   opacity: 0.7;
 }

@@ -39,6 +39,11 @@
   mix-blend-mode: normal;
 }
 
+/* Holds still through page transitions (styles/globals.css). */
+.layer {
+  view-transition-name: site-header;
+}
+
 @media (max-width: 768px) {
   .layer {
     /* Above the mobile Menu/Cart takeover panels (z-index: 800) so the

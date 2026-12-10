@@ -3,6 +3,8 @@ import { sanityFetch } from "../../../data/sanity";
 import { POST_QUERY, ALL_POST_SLUGS } from "../../../data/sanity/queries";
 import { BlogPageBuilder } from "../../../components/blog-page-builder";
 import { StoryMedia, type StoryMediaValue } from "../../../components/story-media";
+import { StoryThumbs } from "../../../components/story-thumbs";
+import { StoryReveal } from "../../../components/story-reveal";
 import s from "../../../components/story-article.module.css";
 import { stegaClean } from "@sanity/client/stega";
 import { getAnchors, anchorLabel } from "../../../lib/anchors";
@@ -88,19 +90,21 @@ export default async function Page(props: Props) {
 
   return (
     <article className={s.story}>
+      {/* Fades in the footnote pull-outs as they scroll into view. */}
+      <StoryReveal />
+      {/* Desktop thumbnail strips, one per white stretch (story-thumbs.tsx). */}
+      {thumbs.length > 1 && (
+        <StoryThumbs
+          items={thumbs.map((t) => ({
+            id: t.id,
+            node: <StoryMedia media={t.media} sizes="60px" />,
+          }))}
+        />
+      )}
       <header id="story-top" className={s.hero}>
-        {thumbs.length > 1 && (
-          <nav className={s.thumbs} aria-label="Story images">
-            {thumbs.map((t) => (
-              <a key={t.id} href={`#${t.id}`} className={s.thumb}>
-                <StoryMedia media={t.media} sizes="60px" />
-              </a>
-            ))}
-          </nav>
-        )}
 
         {post.cover?.mediaType && (
-          <div className={s.heroMedia}>
+          <div className={s.heroMedia} data-story-media>
             <StoryMedia media={post.cover} sizes="(max-width: 768px) 100vw, 40vw" priority />
           </div>
         )}
