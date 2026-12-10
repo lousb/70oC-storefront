@@ -52,6 +52,13 @@ export default class MouseTrail {
     this.createTexture();
   }
 
+  /** Lift the brush: the next update starts fresh where the pointer is
+   *  (a new finger touch), instead of streaking over from the last spot. */
+  jump() {
+    this.currentX = null;
+    this.opacity = 0;
+  }
+
   update(mouseX: number, mouseY: number) {
     const targetX = mouseX * this.canvas.width;
     const targetY = mouseY * this.canvas.height;

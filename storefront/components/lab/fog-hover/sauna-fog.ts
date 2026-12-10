@@ -568,6 +568,34 @@ export function createSaunaFog({
   const onLeave = () => {
     onScreen = false;
   };
+
+  // ---- Touch: swipe a finger to wipe the glass ----
+  // Pointer events get cancelled once the browser decides a swipe is a
+  // scroll, so touches are followed with touch events. While the glass is
+  // fogged, the swipe wipes instead of scrolling (preventDefault); once it
+  // has cleared, swipes scroll the page as normal again.
+  const fogged = () => page && fog > 0.05 && clearing === null && !fading;
+  const touchPoint = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return false;
+    mouse.x = t.clientX / innerWidth;
+    mouse.y = t.clientY / innerHeight;
+    onScreen = true;
+    return true;
+  };
+  const onTouchStart = (e: TouchEvent) => {
+    if (!touchPoint(e)) return;
+    trail?.jump();
+    wake();
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    if (!touchPoint(e)) return;
+    if (fogged() && e.cancelable) e.preventDefault();
+    wake();
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    if (e.touches.length === 0) onScreen = false;
+  };
   const onScroll = () => {
     const y = scrollY;
     if (fog > 0 && clearing === null && !fading) scrolledWhileFogged += Math.abs(y - lastScrollY);
@@ -587,6 +615,10 @@ export function createSaunaFog({
 
   addEventListener("resize", onResize);
   addEventListener("pointermove", onPointerMove, { passive: true });
+  addEventListener("touchstart", onTouchStart, { passive: true });
+  addEventListener("touchmove", onTouchMove, { passive: false });
+  addEventListener("touchend", onTouchEnd, { passive: true });
+  addEventListener("touchcancel", onTouchEnd, { passive: true });
   const wakeEvents = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
   for (const ev of wakeEvents) addEventListener(ev, wake, { passive: true });
   document.documentElement.addEventListener("pointerleave", onLeave);
@@ -726,6 +758,10 @@ export function createSaunaFog({
       cancelAnimationFrame(raf);
       removeEventListener("resize", onResize);
       removeEventListener("pointermove", onPointerMove);
+      removeEventListener("touchstart", onTouchStart);
+      removeEventListener("touchmove", onTouchMove);
+      removeEventListener("touchend", onTouchEnd);
+      removeEventListener("touchcancel", onTouchEnd);
       for (const ev of wakeEvents) removeEventListener(ev, wake);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       removeEventListener("blur", onLeave);
