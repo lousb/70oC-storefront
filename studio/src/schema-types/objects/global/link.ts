@@ -30,6 +30,7 @@ export const link = defineType({
         list: [
           { title: "No Link", value: "none" },
           { title: "URL", value: "href" },
+          { title: "Email", value: "email" },
           { title: "Home", value: "home" },
           { title: "PLP - All Products", value: "plp" },
           { title: "Shop - Product Category", value: "productCategory" },
@@ -46,12 +47,26 @@ export const link = defineType({
       type: "url",
       hidden: ({ parent }) => parent?.linkType !== "href",
       validation: (rule) =>
-        // Custom validation to ensure URL is provided if the link type is 'href'
-        rule.custom((value, context: any) => {
+        // Custom validation to ensure URL is provided if the link type is 'href'.
+        // mailto: and tel: are allowed too (footer email links).
+        rule.uri({ scheme: ["http", "https", "mailto", "tel"] }).custom((value, context: any) => {
           if (context.parent?.linkType === "href" && !value) {
             return "URL is required when Link Type is URL";
           }
           return true;
+        }),
+    }),
+    defineField({
+      name: "email",
+      title: "Email Address",
+      type: "string",
+      description: "Opens the visitor's email app, e.g. hello@70oc.com",
+      hidden: ({ parent }) => parent?.linkType !== "email",
+      validation: (rule) =>
+        rule.custom((value, context: any) => {
+          if (context.parent?.linkType !== "email") return true;
+          if (!value) return "Email address is required when Link Type is Email";
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? true : "That doesn't look like an email address";
         }),
     }),
     defineField({
@@ -151,6 +166,7 @@ export const link = defineType({
       productName: "product.store.title",
       collectionName: "collection.store.title",
       href: "href",
+      email: "email",
       pageSlug: "page.slug.current",
       productSlug: "product.store.slug.current",
       collectionSlug: "collection.store.slug.current",
@@ -162,7 +178,9 @@ export const link = defineType({
 
       const title =
         selection.label ??
-        (selection.linkType === "home"
+        (selection.linkType === "email"
+          ? selection.email
+          : selection.linkType === "home"
           ? "Home Page"
           : selection.linkType === "plp"
             ? "All Products Page"
@@ -179,6 +197,8 @@ export const link = defineType({
       const subtitle =
         selection.linkType === "href"
           ? `-> ${selection.href}`
+          : selection.linkType === "email"
+            ? `-> mailto:${selection.email ?? ""}`
           : selection.linkType === "home"
             ? `-> /`
             : selection.linkType === "plp"

@@ -36,6 +36,28 @@
             "name": "link"
           },
           "optional": true
+        },
+        "extraLinks": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "object",
+              "attributes": {
+                "_key": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "string"
+                  }
+                }
+              },
+              "rest": {
+                "type": "inline",
+                "name": "link"
+              }
+            }
+          },
+          "optional": true
         }
       }
     }
@@ -1226,6 +1248,10 @@
               },
               {
                 "type": "string",
+                "value": "email"
+              },
+              {
+                "type": "string",
                 "value": "home"
               },
               {
@@ -1253,6 +1279,13 @@
           "optional": false
         },
         "href": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "email": {
           "type": "objectAttribute",
           "value": {
             "type": "string"
@@ -4115,6 +4148,13 @@
         "optional": true
       },
       "description": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "details": {
         "type": "objectAttribute",
         "value": {
           "type": "string"

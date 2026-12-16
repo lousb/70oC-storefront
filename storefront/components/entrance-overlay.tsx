@@ -29,6 +29,10 @@ const TRAIL_STORAGE_KEY = "70oc-splash-trail-v3";
 // panel at /?trail.
 // ============================================================
 export const SPLASH = {
+  /** Off for now per final feedback (16 Dec): visitors land straight on
+   *  the homepage. Set back to true to bring the splash back. */
+  enabled: false,
+
   // Copy fallbacks
   text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas tristique posuere velit, et feugiat lacus tempor non.",
   enterLabel: "Continue",
@@ -103,7 +107,7 @@ export function EntranceOverlay({
       /* ignore */
     }
   }, [trail]);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(SPLASH.enabled);
   const [revealed, setRevealed] = useState(false);
   const [hiding, setHiding] = useState(false);
   const rafRef = useRef(0);
@@ -112,7 +116,9 @@ export function EntranceOverlay({
   const isStudio = pathname.startsWith("/studio");
 
   useEffect(() => {
-    if (isStudio) {
+    // Splash switched off (SPLASH.enabled): mark the site as entered
+    // straight away so the logo, header and fog behave as after Continue.
+    if (isStudio || !SPLASH.enabled) {
       markEntered();
       return;
     }

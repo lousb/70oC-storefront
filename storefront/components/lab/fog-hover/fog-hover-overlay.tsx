@@ -1,7 +1,9 @@
 "use client";
 
-// The sauna fog over the real site. On for every visitor on every page
-// (not /studio or /lab).
+// The sauna fog ("screensaver") over the real site. Since 16 Dec it only
+// runs on individual sauna hair mask product pages: the product page marks
+// itself with [data-fog-page] (app/products/[slug]/page.tsx).
+// Previously: on for every visitor on every page (not /studio or /lab).
 //
 //   any-page?fog-hover       also shows the controls panel
 //   any-page?fog-hover=off   turns the fog off (this tab only), and
@@ -59,9 +61,19 @@ export function FogHoverOverlay() {
         /* ignore */
       }
     }
-    const excluded = pathname.startsWith("/studio") || pathname.startsWith("/lab");
-    setActive(!off && !excluded);
+    // const excluded = pathname.startsWith("/studio") || pathname.startsWith("/lab");
+    // setActive(!off && !excluded);
     setShowControls(controls);
+    if (off || !pathname.startsWith("/products/")) {
+      setActive(false);
+      return;
+    }
+    // The new page may still be swapping in, so check again shortly if
+    // the marker isn't there yet.
+    const check = () => !!document.querySelector("[data-fog-page]");
+    setActive(check());
+    const t = window.setTimeout(() => setActive(check()), 600);
+    return () => window.clearTimeout(t);
   }, [pathname]);
 
   const turnOff = () => {

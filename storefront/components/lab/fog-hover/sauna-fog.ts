@@ -82,9 +82,10 @@ export type FogConfig = {
   scrollFadeSeconds: number;
 };
 
-// Lou's preset, 10 Dec 2026.
+// Lou's preset, 10 Dec 2026. idleMs raised to 1 minute per final feedback (16 Dec).
 export const DEFAULT_FOG_CONFIG: FogConfig = {
-  idleMs: 20000,
+  // idleMs: 20000,
+  idleMs: 60000,
   wipeMs: 2000,
   movingGraceMs: 200,
   fogInSeconds: 15,

@@ -28,7 +28,7 @@ export type SliderGroup = { title: string; sliders: Slider[]; toggles?: Toggle[]
 export const TIMING: SliderGroup = {
   title: "Timing",
   sliders: [
-    { key: "idleMs", label: "Idle before fog (ms)", min: 0, max: 20000, step: 100 },
+    { key: "idleMs", label: "Idle before fog (ms)", min: 0, max: 120000, step: 500 },
     { key: "fogInSeconds", label: "Steam up time (s)", min: 0.2, max: 15, step: 0.1 },
     { key: "wipeMs", label: "Wipe to clear (ms)", min: 100, max: 8000, step: 50 },
     { key: "movingGraceMs", label: "Moving grace (ms)", min: 20, max: 1000, step: 10 },

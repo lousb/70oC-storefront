@@ -98,6 +98,15 @@ export async function Footer({ sticky = true }: { sticky?: boolean } = {}) {
               );
             },
           )}
+          {/* Extra Information links (e.g. Contact emails), Site Settings >
+              Footer Info Links > More Information Links. */}
+          {(infoLinks?.extraLinks ?? []).map((link) =>
+            link?.url ? (
+              <li key={link._key}>
+                <SanityLink link={link}>{link.label}</SanityLink>
+              </li>
+            ) : null,
+          )}
         </ul>
       </div>
 

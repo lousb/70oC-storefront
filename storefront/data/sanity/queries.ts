@@ -66,6 +66,7 @@ const linkFields = /* groq */ `
   linkType,
   "url": select(
     linkType == 'href' => href,
+    linkType == 'email' => 'mailto:' + email,
     linkType == 'home' => '/',
     linkType == 'plp' => '/products',
     linkType == 'productCategory' => '/products?category=' + productCategory->title,
@@ -73,13 +74,16 @@ const linkFields = /* groq */ `
     linkType == 'product' => '/products/' + product->store.slug.current,
     linkType == 'collection' => '/collections/' + collection->store.slug.current,
   ),
+  // Was \`label.length > 0\`, which isn't valid GROQ (always null), so the
+  // Display Label was ignored and product links showed the Shopify title.
   "label": select(
-      label.length > 0 => label,
+      defined(label) && label != "" => label,
+      linkType == 'email' => email,
       linkType == 'home' => 'Home',
       linkType == 'plp' => 'All Products',
       linkType == 'productCategory' => productCategory->title,
       linkType == 'page' => coalesce(page->name, page->title),
-      linkType == 'product' => product->store.title,
+      linkType == 'product' => coalesce(product->productName, product->store.title),
       linkType == 'collection' => collection->store.title,
       "Link"
     ),
@@ -91,6 +95,7 @@ export type LinkFieldsType = {
   _key: string;
   linkType:
     | "collection"
+    | "email"
     | "home"
     | "href"
     | "none"
@@ -149,6 +154,7 @@ export const SETTINGS_QUERY = defineQuery(`
         "shippingAndReturns": shippingAndReturns{${linkFields}},
         "termsAndConditions": termsAndConditions{${linkFields}},
         "privacyPolicy": privacyPolicy{${linkFields}},
+        "extraLinks": extraLinks[]{${linkFields}},
       },
       "connectLinks": connectLinks[]{${linkFields}},
     },
@@ -363,6 +369,7 @@ export const PRODUCT_QUERY = defineQuery(`
       category,
     },
     description,
+    details,
     ingredients,
     howToUse,
     shipping,

@@ -15,7 +15,8 @@ import { BRUSH, QUALITY, SCROLL, STEAM, TIMING, defaultPreset, loadPreset, saveP
 
 // Bump the version when the defaults change, so old saved settings
 // don't override them.
-const STORAGE_KEY = "70oc-fog-hover-site-v2";
+// v3: idle went from 20s to 60s (16 Dec), so saved 20s settings are dropped.
+const STORAGE_KEY = "70oc-fog-hover-site-v3";
 const Z_INDEX = 450;
 const siteDefaults = () => defaultPreset(false);
 

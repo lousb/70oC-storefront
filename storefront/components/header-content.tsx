@@ -21,7 +21,8 @@ const DEFAULT_HEADER_DESCRIPTION =
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Shop" },
-  { href: "/archive", label: "Stories" },
+  // { href: "/archive", label: "Stories" },
+  { href: "/archive", label: "Community" },
 ];
 
 // Info links are 4 fixed, named fields in the schema (not a repeater), so
@@ -35,7 +36,10 @@ const INFO_LINK_LABELS = {
 } as const;
 
 type InfoLinks =
-  | Partial<Record<keyof typeof INFO_LINK_LABELS, LinkFieldsType | null>>
+  | (Partial<Record<keyof typeof INFO_LINK_LABELS, LinkFieldsType | null>> & {
+      /** Extra links after the four, e.g. Contact emails. */
+      extraLinks?: LinkFieldsType[] | null;
+    })
   | null
   | undefined;
 
@@ -248,6 +252,13 @@ function MobileMenuPanel({
             </li>
           );
         })}
+        {(infoLinks?.extraLinks ?? []).map((link) =>
+          link?.url ? (
+            <li key={link._key}>
+              <SanityLink link={link}>{link.label}</SanityLink>
+            </li>
+          ) : null,
+        )}
       </ul>
 
       <div className={s.menuMeta}>

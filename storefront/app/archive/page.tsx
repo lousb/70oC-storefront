@@ -5,6 +5,10 @@ import { getAnchors, anchorLabel } from "../../lib/anchors";
 import { sanityFetch } from "../../data/sanity";
 import { ALL_POSTS_QUERY } from "../../data/sanity/queries";
 import { stegaClean } from "@sanity/client/stega";
+import type { Metadata } from "next";
+
+// Tab title for the Community (formerly Stories) page.
+export const metadata: Metadata = { title: "Community" };
 
 const TOPICS = ["Spaces", "Practitioner Spotlight"];
 

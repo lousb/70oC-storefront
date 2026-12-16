@@ -37,6 +37,14 @@ export const footer = defineType({
           title: "Privacy Policy",
           type: "link",
         }),
+        defineField({
+          name: "extraLinks",
+          title: "More Information Links",
+          description:
+            "Extra links under Information, after the four above, e.g. Contact emails (Link Type: Email).",
+          type: "array",
+          of: [defineArrayMember({ type: "link" })],
+        }),
       ],
     }),
     defineField({

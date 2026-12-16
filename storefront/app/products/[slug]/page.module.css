@@ -1070,6 +1070,10 @@
     padding-top: calc(100px + var(--panel-center-offset, 0px));
     padding-bottom: 40px;
     overflow-y: auto;
+    /* Scrolls on its own without showing a scrollbar, and doesn't hand
+       the scroll on to the page at its ends (same as the cart). */
+    overscroll-behavior: contain;
+    scrollbar-width: none;
     /* Left half of the page, 20px margin each side: the table runs the
        full width up to the gallery, per the reference. */
     width: 50vw;
@@ -1080,6 +1084,9 @@
   }
   .reviewsOverlay[data-state="open"] {
     transform: translateX(0);
+  }
+  .reviewsOverlay::-webkit-scrollbar {
+    display: none;
   }
 }
 

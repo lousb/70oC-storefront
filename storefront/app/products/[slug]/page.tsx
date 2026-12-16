@@ -235,7 +235,17 @@ export default async function Page(props: Props) {
   );
 
   const accordionItems: AccordionEntry[] = [
-    realDetailsEntries.length
+    // Plain "Details" text field (Studio, 16 Dec) first; then the older
+    // multi-entry details; then the placeholder.
+    productPage?.details
+      ? [
+          {
+            key: "details",
+            title: "Details",
+            content: <p style={{ whiteSpace: "pre-line" }}>{productPage.details}</p>,
+          },
+        ]
+      : realDetailsEntries.length
       ? realDetailsEntries.map((entry) => ({
           // _key is only unique within its own array (Settings' defaults
           // vs this product's own entries), so prefix by source to keep
@@ -297,6 +307,11 @@ export default async function Page(props: Props) {
     ],
   ].flat();
 
+  // Screensaver (sauna fog) only on the sauna hair mask products.
+  const isHairMask = /hair\s*mask/i.test(
+    [productPage?.productName, product.title].filter(Boolean).join(" "),
+  );
+
   return (
     <Suspense>
       <script
@@ -306,7 +321,8 @@ export default async function Page(props: Props) {
         }}
       />
       <ProductProvider>
-        <div>
+        {/* data-fog-page: the sauna fog screensaver runs here (fog-hover-overlay.tsx). */}
+        <div data-fog-page={isHairMask ? "" : undefined}>
           <ProductSection
             gallery={
               <Gallery

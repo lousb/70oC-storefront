@@ -138,6 +138,14 @@ export const product = defineType({
       group: "editorial",
     }),
     defineField({
+      name: "details",
+      title: "Details",
+      description: "First row of the product page accordion. Line breaks are kept.",
+      type: "text",
+      rows: 4,
+      group: "editorial",
+    }),
+    defineField({
       name: "ingredients",
       title: "Ingredients",
       type: "text",
@@ -165,9 +173,13 @@ export const product = defineType({
       rows: 4,
       group: "editorial",
     }),
+    // Older multi-entry Details setup, replaced by the plain "Details" text
+    // field above (16 Dec). Hidden, not removed, so existing data is kept;
+    // the storefront still falls back to it when Details is empty.
     defineField({
       name: "overwriteDefaultInformationFields",
       type: "string",
+      hidden: true,
       group: "editorial",
       description:
         "Which information should be displayed?\n If set to 'No Defaults', only the fields set bellow will show up on the store.\n If set to 'Complement Defaults', the default information fields will also show.",
@@ -180,6 +192,7 @@ export const product = defineType({
     }),
     defineField({
       name: "productInformation",
+      hidden: true,
       type: "array",
       of: [{ type: "productInformation" }],
       group: "editorial",

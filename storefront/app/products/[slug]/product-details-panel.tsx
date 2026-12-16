@@ -9,6 +9,7 @@ import { Accordion, type AccordionEntry } from "./accordion";
 import { ReviewsPanel } from "./reviews-panel";
 import { type ReviewsData, ratingSummary } from "./reviews-data";
 import type { AnchorIcon } from "../../../lib/anchor-icons";
+import { getLenis } from "../../../components/lenis-store";
 import s from "./page.module.css";
 
 // A related product as shown in the small icon row below Add To Cart:
@@ -79,6 +80,20 @@ export function ProductDetailsPanel({
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [reviewsOpen]);
+
+  // While the reviews slide-out is open, the page itself stops scrolling
+  // (no page scrollbar, smooth scroll paused) and only the slide-out
+  // scrolls - same as the cart drawer (_cart/cart.tsx).
+  useEffect(() => {
+    if (!reviewsOpen) return;
+    const lenis = getLenis();
+    lenis?.stop();
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+      lenis?.start();
     };
   }, [reviewsOpen]);
 
@@ -248,6 +263,8 @@ export function ProductDetailsPanel({
           ref={overlayRef}
           className={s.reviewsOverlay}
           data-state={reviewsShown ? "open" : "closed"}
+          // Wheel / trackpad scrolls this panel, not the smooth-scrolled page.
+          data-lenis-prevent
         >
           {/* Invisible copy of the IPP's title / price / rating block -
               just a spacer so the table starts exactly under the real

@@ -40,7 +40,7 @@ export const structure: StructureResolver = (S, _) =>
       // S.documentTypeListItem("page").title("Pages").icon(DocumentTextIcon),
       S.documentTypeListItem("legalPage").title("Legal Pages").icon(DocumentTextIcon),
       S.divider(),
-      S.documentTypeListItem("post").title("Stories").icon(EditIcon),
+      S.documentTypeListItem("post").title("Community").icon(EditIcon),
       S.divider(),
       S.listItem()
         .title("Products")

@@ -6,6 +6,7 @@ import {
 } from "sanity";
 
 import { singletonTypes } from "../structure/singletons";
+import { copyProductContent } from "./copy-product-content";
 import { shopifyDelete } from "./shopify-delete";
 import { shopifyLink } from "./shopify-link";
 
@@ -43,6 +44,9 @@ export const resolveDocumentActions: DocumentActionsResolver = (
 
     return [
       ...prev,
+      // Products only: copy another product's Sanity content in (the
+      // "duplicate" for products, see copy-product-content.tsx).
+      ...(context?.schemaType === "product" ? [copyProductContent] : []),
       shopifyDelete as DocumentActionComponent,
       shopifyLink as DocumentActionComponent,
     ];
