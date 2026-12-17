@@ -24,30 +24,64 @@ export async function newsletterAction(
   if (!success) return "error";
   const { email } = data;
 
-  try {
-    const url = "https://a.klaviyo.com/api/profile-import";
+  // Previous Klaviyo version, kept for reference:
+  // try {
+  //   const url = "https://a.klaviyo.com/api/profile-import";
 
-    const options = {
+  //   const options = {
+  //     method: "POST",
+  //     headers: {
+  //       accept: "application/vnd.api+json",
+  //       revision: "2025-01-15",
+  //       "content-type": "application/vnd.api+json",
+  //       Authorization: `Klaviyo-API-Key ${process.env.KLAVIYO_PRIVATE_API_KEY}`,
+  //     },
+  //     body: JSON.stringify({
+  //       data: {
+  //         type: "profile",
+  //         attributes: {
+  //           email,
+  //         },
+  //       },
+  //     }),
+  //   };
+
+  //   const res = await fetch(url, options);
+
+  //   if (!res.ok) throw new Error("klaviyo req failed");
+
+  // Footer newsletter -> Omnisend (17 Dec). Adds or updates the contact
+  // as subscribed to email, tagged so the source shows in Omnisend.
+  // Needs OMNISEND_API_KEY (Omnisend > Store settings > API keys, with
+  // Contacts access) in .env.local and Vercel.
+  try {
+    // Omnisend API version 2026-03-15 (replaces v3/v5 and their X-API-KEY header).
+    const res = await fetch("https://api.omnisend.com/api/contacts", {
       method: "POST",
       headers: {
-        accept: "application/vnd.api+json",
-        revision: "2025-01-15",
-        "content-type": "application/vnd.api+json",
-        Authorization: `Klaviyo-API-Key ${process.env.KLAVIYO_PRIVATE_API_KEY}`,
+        accept: "application/json",
+        "content-type": "application/json",
+        Authorization: `Omnisend-API-Key ${process.env.OMNISEND_API_KEY ?? ""}`,
+        "Omnisend-Version": "2026-03-15",
       },
       body: JSON.stringify({
-        data: {
-          type: "profile",
-          attributes: {
-            email,
+        identifiers: [
+          {
+            type: "email",
+            id: email,
+            channels: {
+              email: {
+                status: "subscribed",
+                statusDate: new Date().toISOString(),
+              },
+            },
           },
-        },
+        ],
+        tags: ["website-newsletter"],
       }),
-    };
+    });
 
-    const res = await fetch(url, options);
-
-    if (!res.ok) throw new Error("klaviyo req failed");
+    if (!res.ok) throw new Error(`omnisend req failed: ${res.status}`);
 
     return "success";
   } catch (error) {
