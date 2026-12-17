@@ -7,6 +7,7 @@ import { urlForImage } from "../sanity/utils";
 import { LinkFieldsType } from "../data/sanity/queries";
 import SanityLink from "./sanity-link";
 import { FadeImage } from "./fade-image";
+import { useGrowSizes } from "../utils/use-grow-sizes";
 import s from "./anchor-carousel-section.module.css";
 
 // Placeholder copy shown until an editor fills in the real Sanity
@@ -302,10 +303,17 @@ function SlidePicture({
   mobileLqip?: string | null;
 }) {
   const [loaded, setLoaded] = useState(false);
+  // Grows `sizes` past 100vw when cover crops the slide wider than the
+  // screen, or the window gets bigger (utils/use-grow-sizes.ts).
+  const grow = useGrowSizes("100vw");
   // Catches images that finished loading (cache) before hydration.
-  const imgRef = useCallback((img: HTMLImageElement | null) => {
-    if (img?.complete && img.naturalWidth) setLoaded(true);
-  }, []);
+  const imgRef = useCallback(
+    (img: HTMLImageElement | null) => {
+      grow.ref(img);
+      if (img?.complete && img.naturalWidth) setLoaded(true);
+    },
+    [grow.ref],
+  );
   const common = { alt, fill: true, sizes: "100vw", priority };
   const {
     props: { srcSet: desktopSrcSet },
@@ -327,15 +335,19 @@ function SlidePicture({
       )}
     <picture>
       {/* Unoptimized images have no srcSet, so fall back to the file itself. */}
-      <source media="(min-width: 769px)" srcSet={desktopSrcSet || src} sizes="100vw" />
-      <source media="(max-width: 768px)" srcSet={mobileSrcSet || mobileSrc} sizes="100vw" />
+      <source media="(min-width: 769px)" srcSet={desktopSrcSet || src} sizes={grow.sizes} />
+      <source media="(max-width: 768px)" srcSet={mobileSrcSet || mobileSrc} sizes={grow.sizes} />
       {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
       <img
         {...rest}
         ref={imgRef}
         className={`fade-image ${s.slideImage}`}
         data-loaded={loaded}
-        onLoad={() => setLoaded(true)}
+        sizes={grow.sizes}
+        onLoad={() => {
+          setLoaded(true);
+          grow.measure();
+        }}
       />
     </picture>
     </>
