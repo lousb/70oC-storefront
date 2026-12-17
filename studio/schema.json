@@ -3713,6 +3713,13 @@
         },
         "optional": false
       },
+      "hideCommunity": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
       "header": {
         "type": "objectAttribute",
         "value": {

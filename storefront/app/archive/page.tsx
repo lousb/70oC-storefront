@@ -3,7 +3,8 @@ import { pickRandomTones } from "../../lib/demo-tones";
 import type { Story } from "../../components/story-card";
 import { getAnchors, anchorLabel } from "../../lib/anchors";
 import { sanityFetch } from "../../data/sanity";
-import { ALL_POSTS_QUERY } from "../../data/sanity/queries";
+import { ALL_POSTS_QUERY, COMMUNITY_HIDDEN_QUERY } from "../../data/sanity/queries";
+import { notFound } from "next/navigation";
 import { stegaClean } from "@sanity/client/stega";
 import type { Metadata } from "next";
 
@@ -49,10 +50,13 @@ function getDemoStories(anchorNames: string[]): Story[] {
 }
 
 export default async function Page() {
-  const [{ data }, anchors] = await Promise.all([
+  const [{ data }, anchors, { data: communityHidden }] = await Promise.all([
     sanityFetch({ query: ALL_POSTS_QUERY }),
     getAnchors(),
+    sanityFetch({ query: COMMUNITY_HIDDEN_QUERY, stega: false }),
   ]);
+  // Site Settings > Hide Community page.
+  if (communityHidden) return notFound();
   // Typed loosely until typegen picks up the query's new credits field
   // (predev runs typegen).
   const posts = (data ?? []) as any[];

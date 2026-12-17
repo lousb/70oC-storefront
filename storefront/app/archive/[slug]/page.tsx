@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { sanityFetch } from "../../../data/sanity";
-import { POST_QUERY, ALL_POST_SLUGS } from "../../../data/sanity/queries";
+import { POST_QUERY, ALL_POST_SLUGS, COMMUNITY_HIDDEN_QUERY } from "../../../data/sanity/queries";
 import { BlogPageBuilder } from "../../../components/blog-page-builder";
 import { StoryMedia, type StoryMediaValue } from "../../../components/story-media";
 import { StoryThumbs } from "../../../components/story-thumbs";
@@ -30,10 +30,13 @@ function formatStoryDate(date?: string | null) {
 
 export default async function Page(props: Props) {
   const params = await props.params;
-  const [{ data }, anchors] = await Promise.all([
+  const [{ data }, anchors, { data: communityHidden }] = await Promise.all([
     sanityFetch({ query: POST_QUERY, params }),
     getAnchors(),
+    sanityFetch({ query: COMMUNITY_HIDDEN_QUERY, stega: false }),
   ]);
+  // Site Settings > Hide Community page.
+  if (communityHidden) return notFound();
   // Typegen output catches up on the next `npm run dev` (predev runs
   // typegen) - typed loosely here so the new fields don't block that.
   const post = data as any;

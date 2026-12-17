@@ -17,6 +17,15 @@ export const settings = defineType({
       description: "The title of your storefront.",
       validation: (rule) => rule.required(),
     }),
+    // Community (/archive) on/off, 17 Dec: not ready for launch yet.
+    defineField({
+      name: "hideCommunity",
+      title: "Hide Community page",
+      description:
+        "Turn on to hide Community: it's taken out of the menu and its pages show the 404 page. Turn off to bring it back.",
+      type: "boolean",
+      initialValue: false,
+    }),
     defineField({
       name: "header",
       type: "header",

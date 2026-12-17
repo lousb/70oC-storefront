@@ -37,7 +37,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${baseUrl}/products`, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/collections`, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${baseUrl}/archive`, changeFrequency: "weekly", priority: 0.6 },
+    // Community, unless Site Settings hides it (see postRoutes too).
+    ...(settings?.hideCommunity
+      ? []
+      : [{ url: `${baseUrl}/archive`, changeFrequency: "weekly" as const, priority: 0.6 }]),
   ];
 
   // Only products that exist in the connected Shopify store.
@@ -60,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  const postRoutes: MetadataRoute.Sitemap = (posts ?? []).map((p) => ({
+  const postRoutes: MetadataRoute.Sitemap = (settings?.hideCommunity ? [] : posts ?? []).map((p) => ({
     url: `${baseUrl}/archive/${p.slug}`,
     changeFrequency: "monthly",
     priority: 0.5,

@@ -170,12 +170,17 @@ function useWarmUp(temp: number | null) {
   return temp === null ? null : temp - offset;
 }
 
-function DesktopNav() {
+// Main nav, minus Community when Site Settings hides it.
+function navLinksFor(hideCommunity: boolean) {
+  return hideCommunity ? NAV_LINKS.filter((l) => l.href !== "/archive") : NAV_LINKS;
+}
+
+function DesktopNav({ hideCommunity = false }: { hideCommunity?: boolean }) {
   const pathname = usePathname();
 
   return (
     <nav className={s.navStack} aria-label="Main">
-      {NAV_LINKS.map(({ href, label }) => (
+      {navLinksFor(hideCommunity).map(({ href, label }) => (
         <Link
           key={href}
           href={href}
@@ -200,10 +205,12 @@ function MobileMenuPanel({
   description,
   infoLinks,
   state,
+  hideCommunity = false,
 }: {
   pathname: string;
   description: string;
   infoLinks: InfoLinks;
+  hideCommunity?: boolean;
   /** "open" slides in, "closing" slides out (header-content.module.css) */
   state: "open" | "closing";
 }) {
@@ -219,7 +226,7 @@ function MobileMenuPanel({
       aria-label="Main menu"
     >
       <nav className={s.menuNav} aria-label="Main">
-        {NAV_LINKS.map(({ href, label }) => (
+        {navLinksFor(hideCommunity).map(({ href, label }) => (
           <Link
             key={href}
             href={href}
@@ -280,9 +287,11 @@ function MobileMenuPanel({
 function MobileTriggers({
   description,
   infoLinks,
+  hideCommunity = false,
 }: {
   description: string;
   infoLinks: InfoLinks;
+  hideCommunity?: boolean;
 }) {
   const pathname = usePathname();
   const { activePanel, openMenu, openCart, close } = useMobilePanel();
@@ -342,6 +351,7 @@ function MobileTriggers({
             description={description}
             infoLinks={infoLinks}
             state={isMenuOpen ? "open" : "closing"}
+            hideCommunity={hideCommunity}
           />,
           document.body,
         )}
@@ -367,10 +377,13 @@ export function HeaderContent({
   headerDescription,
   footerInfoLinks,
   productAnchors = {},
+  hideCommunity = false,
 }: {
   headerDescription?: string | null;
   footerInfoLinks?: InfoLinks;
   productAnchors?: ProductAnchorMap;
+  /** Site Settings > Hide Community page */
+  hideCommunity?: boolean;
 }) {
   const description = headerDescription?.trim() || DEFAULT_HEADER_DESCRIPTION;
 
@@ -380,11 +393,11 @@ export function HeaderContent({
       <p className={`${s.description} ${s.desktopOnly}`} data-adapt>{description}</p>
 
       <div className={s.mobileOnly}>
-        <MobileTriggers description={description} infoLinks={footerInfoLinks} />
+        <MobileTriggers description={description} infoLinks={footerInfoLinks} hideCommunity={hideCommunity} />
       </div>
 
       <div className={s.desktopOnly}>
-        <DesktopNav />
+        <DesktopNav hideCommunity={hideCommunity} />
       </div>
 
       <div className={s.desktopOnly}>

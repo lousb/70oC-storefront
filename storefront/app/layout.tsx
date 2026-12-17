@@ -220,6 +220,7 @@ export async function Header() {
         // with when passing this query result to SanityLink.
         footerInfoLinks={settings?.footer?.infoLinks as any}
         productAnchors={productAnchors}
+        hideCommunity={settings?.hideCommunity === true}
       />
     </header>
   );

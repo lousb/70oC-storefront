@@ -134,6 +134,7 @@ export const SETTINGS_QUERY = defineQuery(`
     _updatedAt,
     _createdAt,
     "title": coalesce(title, "Untitled Store"),
+    hideCommunity,
     metadataBase,
     defaultProductInformation,
     header{
@@ -290,6 +291,11 @@ export const ALL_PRODUCTS_QUERY = defineQuery(`
     "price": store.priceRange.minVariantPrice,
     "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),
   }
+`);
+
+// Site Settings > Hide Community page (true = hidden).
+export const COMMUNITY_HIDDEN_QUERY = defineQuery(`
+  coalesce(*[_id == "settings"][0].hideCommunity, false)
 `);
 
 // Shop page product order (Studio > Products > Product Order): product
