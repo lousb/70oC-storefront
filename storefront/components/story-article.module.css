@@ -197,6 +197,13 @@
   letter-spacing: 0;
 }
 
+/* Break text (Header / Pull Quote block): serif L per the designs,
+   mobile 20/23. Was the same 14/18 as the intro. */
+.pullQuote {
+  font-size: 20px;
+  line-height: 23px;
+}
+
 .introWrap {
   margin-top: 105px;
 }
@@ -207,6 +214,12 @@
     grid-column: 6 / 14;
     font-size: 14px;
     line-height: 18px;
+  }
+
+  /* Desktop break text: 24/28, measured off the 17 Dec design. */
+  .pullQuote {
+    font-size: 24px;
+    line-height: 28px;
   }
 
   .introWrap {
@@ -271,10 +284,12 @@
   grid-row: 1;
 }
 
-/* First paragraph flush, every following paragraph indented one
-   column (mobile: column + gutter, measured 41px; desktop: one column,
-   measured 95px). Percentages resolve against the 6-col answer cell. */
-.para + .para,
+/* Indent: one column (mobile: column + gutter, measured 41px; desktop:
+   one column, measured 95px). Percentages resolve against the 6-col
+   answer cell. Since 17 Dec only paragraphs set to "Indented paragraph"
+   in Studio (.paraIndent), plus the first paragraph of a "Continues
+   previous answer" block. Was automatic: .para + .para */
+.paraIndent,
 .qaContinued .para:first-child {
   text-indent: calc((100% - 5 * var(--grid-gutter)) / 6 + var(--grid-gutter));
 }
@@ -337,7 +352,7 @@
     grid-column: 8 / 14;
   }
 
-  .para + .para,
+  .paraIndent,
   .qaContinued .para:first-child {
     text-indent: calc((100% - 5 * var(--grid-gutter)) / 6);
   }

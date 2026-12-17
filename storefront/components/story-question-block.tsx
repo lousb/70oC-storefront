@@ -36,6 +36,8 @@ export function StoryQuestionBlock({ block, footnoteNumbers, className = "" }: S
   const components: PortableTextComponents = {
     block: {
       normal: ({ children }) => <p className={s.para}>{children}</p>,
+      // Studio style "Indented paragraph": first line indented one column.
+      indent: ({ children }) => <p className={`${s.para} ${s.paraIndent}`}>{children}</p>,
     },
     types: {
       // Inline: "(n)" marker + the desktop margin note. The note is

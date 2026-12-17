@@ -327,7 +327,7 @@ export type StoryAnswerContent = Array<{
         _key: string;
       } & StoryFootnote)
   >;
-  style?: "normal";
+  style?: "normal" | "indent";
   listItem?: never;
   markDefs?: null;
   level?: number;
