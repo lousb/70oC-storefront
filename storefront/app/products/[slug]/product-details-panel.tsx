@@ -122,7 +122,8 @@ export function ProductDetailsPanel({
       };
     }
     setReviewsShown(false);
-    const t = setTimeout(() => setReviewsMounted(false), 450);
+    // > the 0.6s slide-out (page.module.css .reviewsOverlay), same as the cart.
+    const t = setTimeout(() => setReviewsMounted(false), 650);
     return () => clearTimeout(t);
   }, [reviewsOpen]);
 

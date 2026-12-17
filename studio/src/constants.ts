@@ -3,7 +3,8 @@ export const DEFAULT_OPTION = "Default Title";
 export const SHOPIFY_GRAPHQL_API_ENDPOINT = "/api/2023-01/graphql.json";
 
 export const SHOPIFY_STORE_ID = process.env.SHOPIFY_STORE_ID;
-export const DEFAULT_CURRENCY_CODE = "EUR";
+// Was "EUR" (template default). 70oC sells in Australian dollars.
+export const DEFAULT_CURRENCY_CODE = "AUD";
 
 export const PAGE_REFERENCES = [
   { type: "home" },

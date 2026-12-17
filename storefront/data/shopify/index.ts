@@ -331,3 +331,63 @@ export async function getProducts({
 
   return reshapeProducts(removeEdgesAndNodes(res.body.data.products));
 }
+
+// Shopify product IDs (gid://shopify/Product/...) that actually exist in
+// the connected store and are published to the Headless channel. Used to
+// hide Sanity product documents with no product behind them in Shopify
+// (e.g. leftovers from the old dev store), so they never show in the shop
+// or the sitemap. Returns null if Shopify can't be reached, in which case
+// callers show everything rather than an empty shop.
+export async function getLiveProductIds(): Promise<Set<string> | null> {
+  try {
+    const ids = new Set<string>();
+    let after: string | null = null;
+    for (let page = 0; page < 20; page++) {
+      // Own fetch (not shopifyFetch) so this list refreshes every minute
+      // rather than daily: a product added in Shopify shows up quickly.
+      const response: Response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Shopify-Storefront-Access-Token": key,
+        },
+        body: JSON.stringify({
+          query: `query LiveProductIds($after: String) {
+            products(first: 250, after: $after) {
+              nodes { id }
+              pageInfo { hasNextPage endCursor }
+            }
+          }`,
+          variables: { after },
+        }),
+        next: { revalidate: 60 },
+      });
+      const json: {
+        errors?: unknown;
+        data?: {
+          products?: {
+            nodes: { id: string }[];
+            pageInfo: { hasNextPage: boolean; endCursor: string | null };
+          };
+        };
+      } = await response.json();
+      if (!response.ok || json.errors || !json.data?.products) return null;
+      const { nodes, pageInfo } = json.data.products;
+      nodes.forEach((n) => ids.add(n.id));
+      if (!pageInfo.hasNextPage) break;
+      after = pageInfo.endCursor;
+    }
+    return ids;
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps only items whose Shopify product is live (see getLiveProductIds). */
+export function onlyLiveProducts<T extends { gid?: string | null }>(
+  items: T[],
+  liveIds: Set<string> | null,
+): T[] {
+  if (!liveIds) return items;
+  return items.filter((item) => !!item.gid && liveIds.has(item.gid));
+}

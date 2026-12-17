@@ -649,7 +649,8 @@
   visibility: hidden;
   /* Wait for the overlay to finish sliding in before hiding what's
      under it; reappears instantly when it starts sliding back out. */
-  transition: visibility 0s linear 0.45s;
+  /* Matches the 1s slide-in below (was 0.45s). */
+  transition: visibility 0s linear 1s;
 }
 
 /* Desktop: the IPP's own title / price / rating sit above the reviews
@@ -1080,10 +1081,23 @@
     padding-right: 20px;
     font-size: 14px;
     transform: translateX(-100%);
-    transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+    /* Same timing as the desktop cart drawer (_cart/cart.module.css,
+       "Calm entrance"): slow gentle glide in, slightly quicker out, with
+       the contents fading up just behind it.
+       Was: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1). */
+    transition: transform 0.6s cubic-bezier(0.45, 0, 0.55, 1);
   }
   .reviewsOverlay[data-state="open"] {
     transform: translateX(0);
+    transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .reviewsOverlay > * {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .reviewsOverlay[data-state="open"] > * {
+    opacity: 1;
+    transition: opacity 0.7s ease 0.35s;
   }
   .reviewsOverlay::-webkit-scrollbar {
     display: none;

@@ -172,3 +172,18 @@
 .bar {
   justify-content: center;
 }
+
+/* Mobile, while the filters are hidden: the bar has nothing to show (the
+   View switcher is desktop-only), so drop it and start the grid 85px
+   from the top, just under the header, per the 17 Dec mobile reference.
+   Remove this when the filters return (the bar's 198px / 154px mobile
+   padding above is still there for them). */
+@media (max-width: 768px) {
+  .bar {
+    display: none;
+  }
+
+  .page {
+    padding-top: 85px;
+  }
+}

@@ -42,10 +42,13 @@ export const shopifyDelete = (
       message: (
         <Stack space={4}>
           <Text>
-            Delete the current product and all associated variants in your
-            dataset.
+            Delete this product and its variants from Sanity. Use this for
+            products that no longer exist in Shopify.
           </Text>
-          <Text weight="medium">No content on Shopify will be deleted.</Text>
+          <Text weight="medium">
+            Nothing in Shopify is deleted. If the product still exists in
+            Shopify, it will sync back in.
+          </Text>
         </Stack>
       ),
       onCancel: onComplete,
@@ -57,7 +60,7 @@ export const shopifyDelete = (
         if (productId) {
           productVariantIds = await client.fetch(
             `*[
-                _type == "variant"
+                _type == "productVariant"
                 && store.productId == $productId
               ]._id`,
             { productId },

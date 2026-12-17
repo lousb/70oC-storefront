@@ -11,7 +11,10 @@
   align-items: center;
   justify-content: space-between;
   text-align: center;
-  aspect-ratio: 0.85;
+  /* Same image size as the product cards (product-card.module.css):
+     both grids are 4 equal columns on desktop, 1 on mobile.
+     Was: aspect-ratio: 0.85; */
+  aspect-ratio: 2 / 3;
   padding: 20px;
   color: #ffffff;
   position: relative;

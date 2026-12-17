@@ -6,7 +6,7 @@ type PriceObject = {
 };
 
 const formatNumber = (val: number) => {
-  return new Intl.NumberFormat("en", {
+  return new Intl.NumberFormat("en-AU", {
     currency: DEFAULT_CURRENCY_CODE,
     style: "currency",
   }).format(val);

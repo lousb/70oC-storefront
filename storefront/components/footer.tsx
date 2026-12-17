@@ -70,7 +70,7 @@ export async function Footer({ sticky = true }: { sticky?: boolean } = {}) {
           {shopLinks.length > 0
             ? shopLinks.map((link) => (
                 <li key={link._key}>
-                  <SanityLink link={link}>{link.label}</SanityLink>
+                  <SanityLink link={link} arrow={false}>{link.label}</SanityLink>
                 </li>
               ))
             : Array.from({ length: SHOP_PLACEHOLDER_COUNT }).map((_, i) => (
@@ -90,7 +90,7 @@ export async function Footer({ sticky = true }: { sticky?: boolean } = {}) {
               return (
                 <li key={key}>
                   {link?.url ? (
-                    <SanityLink link={link}>{link.label ?? INFO_LINK_LABELS[key]}</SanityLink>
+                    <SanityLink link={link} arrow={false}>{link.label ?? INFO_LINK_LABELS[key]}</SanityLink>
                   ) : (
                     <Link href={INFO_LINK_DEFAULT_HREFS[key]}>{INFO_LINK_LABELS[key]}</Link>
                   )}
@@ -103,7 +103,7 @@ export async function Footer({ sticky = true }: { sticky?: boolean } = {}) {
           {(infoLinks?.extraLinks ?? []).map((link) =>
             link?.url ? (
               <li key={link._key}>
-                <SanityLink link={link}>{link.label}</SanityLink>
+                <SanityLink link={link} arrow={false}>{link.label}</SanityLink>
               </li>
             ) : null,
           )}
@@ -116,7 +116,7 @@ export async function Footer({ sticky = true }: { sticky?: boolean } = {}) {
           {connectLinks.length > 0
             ? connectLinks.map((link) => (
                 <li key={link._key}>
-                  <SanityLink link={link}>{link.label}</SanityLink>
+                  <SanityLink link={link} arrow={false}>{link.label}</SanityLink>
                 </li>
               ))
             : Array.from({ length: CONNECT_PLACEHOLDER_COUNT }).map((_, i) => (

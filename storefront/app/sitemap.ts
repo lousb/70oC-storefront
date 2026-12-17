@@ -8,6 +8,7 @@ import {
   ALL_PRODUCT_PAGES_SLUGS,
   SETTINGS_QUERY,
 } from "../data/sanity/queries";
+import { getLiveProductIds, onlyLiveProducts } from "../data/shopify";
 
 function getBaseUrl(metadataBase?: string | null) {
   if (metadataBase) return metadataBase.replace(/\/$/, "");
@@ -39,7 +40,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/archive`, changeFrequency: "weekly", priority: 0.6 },
   ];
 
-  const productRoutes: MetadataRoute.Sitemap = (products ?? []).map((p) => ({
+  // Only products that exist in the connected Shopify store.
+  const liveIds = await getLiveProductIds();
+  const productRoutes: MetadataRoute.Sitemap = onlyLiveProducts(products ?? [], liveIds).map((p) => ({
     url: `${baseUrl}/products/${p.slug}`,
     changeFrequency: "weekly",
     priority: 0.8,

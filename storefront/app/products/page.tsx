@@ -4,11 +4,13 @@ import type { ListedProduct } from "../../components/product-card";
 import { sanityFetch } from "../../data/sanity/";
 import {
   ALL_PRODUCTS_QUERY,
+  SHOP_PRODUCT_ORDER_QUERY,
   HOME_QUERY,
   PRODUCT_CATEGORIES_QUERY,
 } from "../../data/sanity/queries";
 import { urlForImage } from "../../sanity/utils";
 import { getAnchors, anchorLabel } from "../../lib/anchors";
+import { getLiveProductIds, onlyLiveProducts } from "../../data/shopify";
 
 export default async function Page({
   searchParams,
@@ -18,13 +20,26 @@ export default async function Page({
   // ?category=Hair Masks (footer Shop links) / ?anchor=Pressure preselect
   // the shop filters.
   const { category: categoryParam, anchor: anchorParam } = await searchParams;
-  const [{ data }, { data: home }, { data: productCategories }, anchors] =
+  const [{ data: allProducts }, { data: home }, { data: productCategories }, anchors, liveIds, { data: productOrder }] =
     await Promise.all([
       sanityFetch({ query: ALL_PRODUCTS_QUERY, stega: false }),
       sanityFetch({ query: HOME_QUERY, stega: false }),
       sanityFetch({ query: PRODUCT_CATEGORIES_QUERY, stega: false }),
       getAnchors(),
+      getLiveProductIds(),
+      sanityFetch({ query: SHOP_PRODUCT_ORDER_QUERY, stega: false }),
     ]);
+  // Only products that exist in the connected Shopify store (hides Sanity
+  // leftovers with no Shopify product behind them).
+  // Then Studio's Product Order: listed products first, in that order;
+  // the rest after, in their existing A to Z order (stable sort).
+  const orderIndex = new Map(
+    (productOrder ?? []).map((id, i) => [id?.replace(/^drafts\./, ""), i]),
+  );
+  const rank = (id: string) => orderIndex.get(id) ?? Number.MAX_SAFE_INTEGER;
+  const data = onlyLiveProducts(allProducts, liveIds).sort(
+    (a, b) => rank(a._id) - rank(b._id),
+  );
 
   // Hover state on each card: its anchor's Home section Image 1 (keyed by
   // the locked upper-case sectionName, e.g. "PRESSURE", which is the same

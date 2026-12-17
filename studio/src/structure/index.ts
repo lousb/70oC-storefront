@@ -52,6 +52,16 @@ export const structure: StructureResolver = (S, _) =>
             .apiVersion("2024-10-01")
             .filter('_type == "product" && store.isDeleted != true'),
         ),
+      // Shop page order (the "shop" singleton's Product Order field).
+      S.listItem()
+        .title("Product Order")
+        .icon(SINGLETONS.shop.icon)
+        .child(
+          S.document()
+            .title("Product Order")
+            .schemaType("shop")
+            .documentId("shop"),
+        ),
       S.listItem()
         .title("Product Categories")
         .icon(TagIcon)

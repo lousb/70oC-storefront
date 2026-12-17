@@ -261,6 +261,7 @@ export const ALL_COLLECTIONS_QUERY = defineQuery(`
 export const ALL_PRODUCTS_QUERY = defineQuery(`
   *[_type == "product" && defined(store.slug.current) && !store.isDeleted && store.status == "active"] | order(store.title asc) {
     _id,
+    "gid": store.gid,
     "title": store.title,
     productName,
     "slug": store.slug.current,
@@ -289,6 +290,12 @@ export const ALL_PRODUCTS_QUERY = defineQuery(`
     "price": store.priceRange.minVariantPrice,
     "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),
   }
+`);
+
+// Shop page product order (Studio > Products > Product Order): product
+// document IDs, first to last.
+export const SHOP_PRODUCT_ORDER_QUERY = defineQuery(`
+  *[_id == "shop"][0].productOrder[]._ref
 `);
 
 // Shop page's Product Category filter, in the editor's order.
@@ -410,7 +417,7 @@ export const PRODUCT_METADATA_QUERY = defineQuery(`
 
 export const ALL_PRODUCT_PAGES_SLUGS = defineQuery(`
   *[_type == "product" && defined(store.slug.current) && store.status == "active" && store.isDeleted != true]
-  {"slug": store.slug.current}
+  {"slug": store.slug.current, "gid": store.gid}
 `);
 
 export const ALL_COLLECTION_PAGES_SLUGS = defineQuery(`

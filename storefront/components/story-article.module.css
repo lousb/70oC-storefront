@@ -56,12 +56,14 @@
   width: 100%;
 }
 
+/* Hero heading block, measured off the updated design (16 Dec): big
+   serif title, then category, then credits + date. Was 14px / 18px. */
 .title {
   margin: 14px 0 0;
   font-family: var(--story-serif);
   font-weight: 400;
-  font-size: 14px;
-  line-height: 18px;
+  font-size: 24px;
+  line-height: 28px;
   letter-spacing: 0;
 }
 
@@ -111,14 +113,21 @@
     height: 100%;
   }
 
+  /* 40px serif, cap top 38px below the image; "Spaces" 8px under the
+     title line; credits 14px under that (12/16). Was 14px / 18px with
+     32px / 5px gaps. */
   .title {
-    margin-top: 32px;
-    font-size: 14px;
-    line-height: 18px;
+    margin-top: 29px;
+    font-size: 40px;
+    line-height: 44px;
   }
 
   .category {
-    margin-top: 5px;
+    margin-top: 8px;
+  }
+
+  .credits {
+    margin-top: 14px;
   }
 
   /* One track per white stretch between images (positions set by
