@@ -239,3 +239,18 @@
       clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1);
   }
 }
+
+
+/* Newsletter pop-up open on mobile (components/newsletter-popup.tsx): it
+   fills the screen in white, so the logo goes plain solid black on top
+   instead of blending with the image / email row under it. Repeated
+   classes outrank the Home rules above. */
+@media (max-width: 768px) {
+  :global(body:has([data-newsletter-popup][data-state="open"])) .layer.layer:not([data-decorative]) {
+    mix-blend-mode: normal;
+  }
+
+  :global(body:has([data-newsletter-popup][data-state="open"])) .layer.layer:not([data-decorative]) .glyph.glyph {
+    background: #000;
+  }
+}

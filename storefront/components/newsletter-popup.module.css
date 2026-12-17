@@ -116,18 +116,26 @@
   opacity: 0.6;
 }
 
-/* Mobile: the PDF only has placeholders, so the same layout full screen,
-   image up to half the height, 20px margins like the rest of the site. */
+/* Mobile: the PDF only has placeholders, so the same layout full screen.
+   It covers the header's Menu / Cart (z-index 850) but stays under the
+   floating logo (860), which turns solid black while it's open
+   (floating-logo.module.css). Content sits between the logo pieces:
+   the image starts 20px under the "7" (20px from the top + 26px tall),
+   and the email row ends 20px above "0" / "OC" (20px up + 26px tall). */
 @media (max-width: 768px) {
   .popup {
+    z-index: 855;
     width: 100%;
-    padding: 20px 20px 24px;
+    padding: calc(20px + min(7vw, 26px) + 20px) 20px
+      calc(20px + min(7vw, 26px) + 20px + env(safe-area-inset-bottom));
     line-height: 16px;
   }
 
   .media {
     aspect-ratio: auto;
-    height: 50svh;
+    flex: 0 1 auto;
+    height: 45svh;
+    min-height: 160px;
   }
 
   .close,

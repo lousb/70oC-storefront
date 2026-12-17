@@ -118,6 +118,8 @@ export function NewsletterPopup({
     <aside
       className={s.popup}
       data-state={shown ? "open" : "closed"}
+      // Lets the floating logo go solid black over it (floating-logo.module.css).
+      data-newsletter-popup
       role="dialog"
       aria-label="Newsletter sign up"
       data-lenis-prevent

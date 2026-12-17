@@ -10,6 +10,14 @@ export const settings = defineType({
   name: "settings",
   type: "document",
   icon: CogIcon,
+  fieldsets: [
+    {
+      name: "popup",
+      title: "Newsletter Pop-up",
+      description: "Turn the pop-up on or off, and change its image and text.",
+      options: { collapsible: true, collapsed: false },
+    },
+  ],
   fields: [
     defineField({
       name: "title",
@@ -67,7 +75,8 @@ export const settings = defineType({
     // Newsletter sign-up pop-up (Set-Up-Components/popup/Pop-Up.pdf), 17 Dec.
     defineField({
       name: "popupEnabled",
-      title: "Newsletter Pop-up: On",
+      title: "Show pop-up",
+      fieldset: "popup",
       description:
         "Shows once per visitor, 10 seconds after they arrive. Sign-ups go to Omnisend.",
       type: "boolean",
@@ -75,7 +84,8 @@ export const settings = defineType({
     }),
     defineField({
       name: "popupImage",
-      title: "Newsletter Pop-up: Image",
+      title: "Image",
+      fieldset: "popup",
       description: "Top of the pop-up. Portrait works best.",
       type: "image",
       options: { hotspot: true },
@@ -83,7 +93,8 @@ export const settings = defineType({
     }),
     defineField({
       name: "popupText",
-      title: "Newsletter Pop-up: Text",
+      title: "Text",
+      fieldset: "popup",
       description: "The sign-up message. Line breaks are kept.",
       type: "text",
       rows: 4,
