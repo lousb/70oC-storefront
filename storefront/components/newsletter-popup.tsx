@@ -24,6 +24,9 @@ const DELAY_MS = 10000;
 const SEEN_KEY = "70oc-newsletter-popup-seen-v1";
 /** ms the slide-out takes (newsletter-popup.module.css), before unmount */
 const EXIT_MS = 650;
+/** Used until an image is set in Site Settings (the photo from the design,
+ *  750 x 1000 so it's sharp at 2x). */
+const FALLBACK_IMAGE = "/images/newsletter-popup.jpg";
 const FALLBACK_TEXT =
   "Sign up to occasionally receive new thoughts and product launches.";
 // ============================================================
@@ -46,6 +49,7 @@ export function NewsletterPopup({
   const [shown, setShown] = useState(false);
   const [state, dispatch, isPending] = useActionState(newsletterAction, "idle");
 
+  const imageSrc = imageUrl || FALLBACK_IMAGE;
   const excluded = pathname.startsWith("/studio") || pathname.startsWith("/lab");
 
   // Wait for "entered", then DELAY_MS, then show (first visit only).
@@ -118,16 +122,16 @@ export function NewsletterPopup({
       aria-label="Newsletter sign up"
       data-lenis-prevent
     >
-      {imageUrl && (
+      {imageSrc && (
         <div className={s.media}>
           <Image
-            src={imageUrl}
+            src={imageSrc}
             alt={imageAlt ?? ""}
             fill
             sizes="(max-width: 768px) 100vw, 325px"
             style={{ objectFit: "cover" }}
-            placeholder={imageLqip ? "blur" : "empty"}
-            blurDataURL={imageLqip ?? undefined}
+            placeholder={imageUrl && imageLqip ? "blur" : "empty"}
+            blurDataURL={imageUrl ? imageLqip ?? undefined : undefined}
           />
         </div>
       )}
