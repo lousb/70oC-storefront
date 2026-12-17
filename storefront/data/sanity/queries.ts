@@ -293,6 +293,15 @@ export const ALL_PRODUCTS_QUERY = defineQuery(`
   }
 `);
 
+// Newsletter pop-up (Site Settings > Newsletter Pop-up).
+export const POPUP_QUERY = defineQuery(`
+  coalesce(*[_id == "settings"][0], *[_type == "settings"] | order(_updatedAt desc)[0]){
+    "enabled": coalesce(popupEnabled, true),
+    "text": popupText,
+    "image": popupImage{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip}
+  }
+`);
+
 // Site Settings > Hide Community page (true = hidden).
 export const COMMUNITY_HIDDEN_QUERY = defineQuery(`
   coalesce(*[_id == "settings"][0].hideCommunity, false)

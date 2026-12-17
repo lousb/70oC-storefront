@@ -646,6 +646,16 @@ export type Settings = {
     _type: "image";
     _key: string;
   }>;
+  popupEnabled?: boolean;
+  popupImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  popupText?: string;
   defaultProductInformation?: Array<
     {
       _key: string;
@@ -1984,6 +1994,28 @@ export type ALL_PRODUCTS_QUERY_RESULT = Array<{
 }>;
 
 // Source: data/sanity/queries.ts
+// Variable: POPUP_QUERY
+// Query: coalesce(*[_id == "settings"][0], *[_type == "settings"] | order(_updatedAt desc)[0]){    "enabled": coalesce(popupEnabled, true),    "text": popupText,    "image": popupImage{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip}  }
+export type POPUP_QUERY_RESULT =
+  | {
+      enabled: boolean | true;
+      text: string | null;
+      image: {
+        asset: SanityImageAssetReference | null;
+        crop: SanityImageCrop | null;
+        hotspot: SanityImageHotspot | null;
+        alt: string | null;
+        lqip: string | null;
+      } | null;
+    }
+  | {
+      enabled: true;
+      text: null;
+      image: null;
+    }
+  | null;
+
+// Source: data/sanity/queries.ts
 // Variable: COMMUNITY_HIDDEN_QUERY
 // Query: coalesce(*[_id == "settings"][0].hideCommunity, false)
 export type COMMUNITY_HIDDEN_QUERY_RESULT = boolean | false;
@@ -2455,6 +2487,7 @@ declare module "@sanity/client" {
     '\n  *[_type == \'collection\' && store.slug.current == $slug][0]{\n    _type,\n    _id,\n    _updatedAt,\n    _createdAt,\n    "status": select(_id in path("drafts.**") => "draft", "published"),\n    "name": coalesce(name, "Untitled Collection"),\n    "slug": slug.current,\n    store,\n    "editorial": {\n      "_type":\'page\',\n      _id,\n      _updatedAt,\n      _createdAt,\n      "status": select(_id in path("drafts.**") => "draft", "published"),\n      "name": coalesce(name, "Untitled Page"),\n      "slug": store.slug.current,\n      pageBuilder[]{\n        \n  _key,\n  _type,\n  "cover": cover[] {\n    _type,\n    "picture": select(_type == "picture" => {\n      asset,\n      crop,\n      hotspot,\n      alt,\n      "lqip": asset->metadata.lqip,\n    }),\n    "color": select(_type == "color" => hex)\n  },\n  content,\n  "textColor": coalesce(textColor.hex, \'black\'),\n  "columns": columns[] {\n    _key,\n    _type,\n    "columnSpan": select(_type == "imageBlock" => coalesce(columnSpan, 1), 1),\n    // productBlock (only live products: Shopify drafts / deleted render nothing)\n    "product": select(_type == "productBlock" && product->store.status == "active" && product->store.isDeleted != true => product-> {\n      "title": store.title,\n      "slug": store.slug.current,\n      "price": store.priceRange.minVariantPrice,\n      "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),\n      "hoverMedia": gallery[featuredHover == true][0].media {\n        mediaType,\n        "imageUrl": select(mediaType == "image" => image.asset->url),\n        "playbackId": select(mediaType == "video" => video.asset->playbackId),\n      },\n    }),\n    // imageBlock\n   "items": select(_type == "imageBlock" => items[] {\n      mediaType,\n      "image": select(mediaType == "image" => {\n        "_type": "image",\n        "asset": image.asset,\n        "crop": image.crop,\n        "hotspot": image.hotspot,\n        "alt": image.alt,\n        "lqip": image.asset->metadata.lqip,\n      }),\n      "video": select(mediaType == "video" => {\n        "playbackId": video.asset->playbackId,\n        "aspectRatio": video.asset->data.aspect_ratio,\n      }),\n    }),\n    "title": select(_type == "imageBlock" => title),\n    "description": select(_type == "imageBlock" => description),\n  }\n\n      },\n    },\n    pageSeo{\n  _type,\n  "title": coalesce(title, ^.name),\n  description,\n  ogImage\n}\n  }\n': COLLECTION_QUERY_RESULT;
     '\n  *[_type == "collection" && defined(store.slug.current) && !store.isDeleted] | order(date desc, _updatedAt desc) {\n    ...,\n  }\n': ALL_COLLECTIONS_QUERY_RESULT;
     '\n  *[_type == "product" && defined(store.slug.current) && !store.isDeleted && store.status == "active"] | order(store.title asc) {\n    _id,\n    "gid": store.gid,\n    "title": store.title,\n    productName,\n    "slug": store.slug.current,\n    category,\n    "productCategory": productCategory->title,\n    "hoverImage": hoverImage{asset, crop, hotspot, "lqip": asset->metadata.lqip},\n    "imageLqip": gallery[0].media.image.asset->metadata.lqip,\n    // Hover Icons (up to 3), falling back to the legacy single pick.\n    "hoverIconUrls": select(\n      count(anchorIcons[defined(@->image.asset)]) > 0 => anchorIcons[defined(@->image.asset)]->image.asset->url,\n      defined(anchorIcon->image.asset) => [anchorIcon->image.asset->url],\n      []\n    ),\n    // Same within-category numbering as PRODUCT_QUERY\'s categoryPosition\n    // (oldest first), so cards and the product page show the same "001".\n    "categoryPosition": select(\n      defined(category) => count(*[\n        _type == "product" &&\n        category == ^.category &&\n        defined(store.slug.current) &&\n        store.isDeleted != true &&\n        store.status == "active" &&\n        _createdAt < ^._createdAt\n      ]) + 1\n    ),\n    "price": store.priceRange.minVariantPrice,\n    "imageUrl": coalesce(gallery[0].media.image.asset->url, store.previewImageUrl),\n  }\n': ALL_PRODUCTS_QUERY_RESULT;
+    '\n  coalesce(*[_id == "settings"][0], *[_type == "settings"] | order(_updatedAt desc)[0]){\n    "enabled": coalesce(popupEnabled, true),\n    "text": popupText,\n    "image": popupImage{asset, crop, hotspot, alt, "lqip": asset->metadata.lqip}\n  }\n': POPUP_QUERY_RESULT;
     '\n  coalesce(*[_id == "settings"][0].hideCommunity, false)\n': COMMUNITY_HIDDEN_QUERY_RESULT;
     '\n  *[_id == "shop"][0].productOrder[]._ref\n': SHOP_PRODUCT_ORDER_QUERY_RESULT;
     '\n  *[_type == "productCategory" && defined(title)] | order(coalesce(order, 9999) asc, title asc).title\n': PRODUCT_CATEGORIES_QUERY_RESULT;

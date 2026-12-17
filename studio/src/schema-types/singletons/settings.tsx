@@ -64,6 +64,30 @@ export const settings = defineType({
       ],
       options: { layout: "grid" },
     }),
+    // Newsletter sign-up pop-up (Set-Up-Components/popup/Pop-Up.pdf), 17 Dec.
+    defineField({
+      name: "popupEnabled",
+      title: "Newsletter Pop-up: On",
+      description:
+        "Shows once per visitor, 10 seconds after they arrive. Sign-ups go to Omnisend.",
+      type: "boolean",
+      initialValue: true,
+    }),
+    defineField({
+      name: "popupImage",
+      title: "Newsletter Pop-up: Image",
+      description: "Top of the pop-up. Portrait works best.",
+      type: "image",
+      options: { hotspot: true },
+      fields: [defineField({ name: "alt", title: "Alt text", type: "string" })],
+    }),
+    defineField({
+      name: "popupText",
+      title: "Newsletter Pop-up: Text",
+      description: "The sign-up message. Line breaks are kept.",
+      type: "text",
+      rows: 4,
+    }),
     defineField({
       name: "defaultProductInformation",
       description: "These fields show on every product page unless overwritten",

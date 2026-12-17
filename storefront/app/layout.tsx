@@ -14,11 +14,13 @@ import {
   HOME_QUERY,
   SETTINGS_QUERY,
   SPLASH_QUERY,
+  POPUP_QUERY,
 } from "../data/sanity/queries";
+import { NewsletterPopup } from "../components/newsletter-popup";
 import type { ProductAnchorMap } from "./_cart/product-anchors";
 import { getAnchors, anchorLabel } from "../lib/anchors";
 import { splitProductName } from "../lib/product-name";
-import { resolveOpenGraphImage } from "../sanity/utils";
+import { resolveOpenGraphImage, urlForImage } from "../sanity/utils";
 import { handleError } from "./client-utils";
 
 import GridOverlay from "../components/grid-overlay";
@@ -103,10 +105,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const { isEnabled: isDraftMode } = await draftMode();
-  const { data: splash } = await sanityFetch({
-    query: SPLASH_QUERY,
-    stega: false,
-  });
+  const [{ data: splash }, { data: popup }] = await Promise.all([
+    sanityFetch({ query: SPLASH_QUERY, stega: false }),
+    sanityFetch({ query: POPUP_QUERY, stega: false }),
+  ]);
   const splashImages = (splash?.images ?? []).flatMap((img) =>
     img?.url ? [{ url: img.url, width: img.width ?? 1, height: img.height ?? 1 }] : [],
   );
@@ -128,6 +130,15 @@ export default async function RootLayout({
           images={splashImages}
           text={splash?.splashText}
           enterLabel={splash?.splashEnterLabel}
+        />
+        {/* Newsletter sign-up pop-up: first visit, 10s after entering
+            (components/newsletter-popup.tsx, Site Settings > Newsletter Pop-up). */}
+        <NewsletterPopup
+          enabled={popup?.enabled !== false}
+          text={popup?.text}
+          imageUrl={popup?.image?.asset ? urlForImage(popup.image)?.url() : null}
+          imageAlt={popup?.image?.alt}
+          imageLqip={popup?.image?.lqip}
         />
         {/* Dev aid: Option/Alt + G toggles a red grid overlay to check layout against the column grid. */}
         <GridOverlay />
