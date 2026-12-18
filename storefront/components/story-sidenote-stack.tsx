@@ -39,9 +39,16 @@ export function StorySidenoteStack() {
     schedule();
     document.fonts?.ready.then(schedule);
     window.addEventListener("resize", schedule);
+    window.addEventListener("load", schedule);
     mq.addEventListener("change", schedule);
+    // Anything that changes the page's height (images finishing loading,
+    // text reflowing) re-checks the notes.
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    ro?.observe(document.body);
     return () => {
       cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener("load", schedule);
       window.removeEventListener("resize", schedule);
       mq.removeEventListener("change", schedule);
     };

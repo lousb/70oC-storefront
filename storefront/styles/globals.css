@@ -429,3 +429,23 @@ h6 {
     visibility: hidden;
   }
 }
+
+
+/* ---- iPhone / iPad Safari (18 Dec) ----
+   iOS zooms the whole page in when a field with text smaller than 16px
+   is tapped (newsletter footer + pop-up, cart notes), and doesn't zoom
+   back out. 16px in fields on iOS only stops it; desktop and Android
+   keep the site's own sizes. Also drops the grey flash iOS paints over
+   links and buttons on tap. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
