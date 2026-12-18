@@ -81,7 +81,12 @@
   margin: 0;
   font-size: var(--font-size);
   line-height: 1.35;
-  white-space: pre-line;
+  /* One line per sentence, never wrapped (18 Dec). Safari sized this
+     fixed box narrower than its text and broke "quality / and purpose"
+     onto a third line. Line breaks typed in Studio are kept.
+     Was: white-space: pre-line; */
+  white-space: pre;
+  width: max-content;
   pointer-events: none;
 }
 
