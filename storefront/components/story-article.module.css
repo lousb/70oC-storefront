@@ -113,6 +113,15 @@
     height: 100%;
   }
 
+  /* The image's own frame (components/fade-image.tsx): full height, width
+     from its aspect ratio, so the loading blur never shows beside the
+     photo (Safari, 18 Dec). */
+  .heroMedia > :global(.fade-image__frame) {
+    height: 100%;
+    width: auto;
+    flex: 0 0 auto;
+  }
+
   /* 40px serif, cap top 38px below the image; "Spaces" 8px under the
      title line; credits 14px under that (12/16). Was 14px / 18px with
      32px / 5px gaps. */

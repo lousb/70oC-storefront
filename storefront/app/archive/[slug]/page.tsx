@@ -5,6 +5,7 @@ import { BlogPageBuilder } from "../../../components/blog-page-builder";
 import { StoryMedia, type StoryMediaValue } from "../../../components/story-media";
 import { StoryThumbs } from "../../../components/story-thumbs";
 import { StoryReveal } from "../../../components/story-reveal";
+import { StorySidenoteStack } from "../../../components/story-sidenote-stack";
 import s from "../../../components/story-article.module.css";
 import { stegaClean } from "@sanity/client/stega";
 import { getAnchors, anchorLabel } from "../../../lib/anchors";
@@ -95,6 +96,7 @@ export default async function Page(props: Props) {
     <article className={s.story}>
       {/* Fades in the footnote pull-outs as they scroll into view. */}
       <StoryReveal />
+      <StorySidenoteStack />
       {/* Desktop thumbnail strips, one per white stretch (story-thumbs.tsx). */}
       {thumbs.length > 1 && (
         <StoryThumbs

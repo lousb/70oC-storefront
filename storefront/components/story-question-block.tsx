@@ -50,7 +50,7 @@ export function StoryQuestionBlock({ block, footnoteNumbers, className = "" }: S
         return (
           <>
             <sup className={s.fnRef}>({n})</sup>
-            <span className={s.sidenote} aria-hidden="true">
+            <span className={s.sidenote} aria-hidden="true" data-sidenote>
               <span className={s.sidenoteInner} data-reveal>
                 <span className={s.fnIndex}>{n}</span>
                 <span className={s.fnText}>{value.text}</span>

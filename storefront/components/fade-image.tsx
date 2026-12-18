@@ -54,5 +54,18 @@ export function FadeImage({
     </>
   );
 
-  return props.fill ? content : <span className="fade-image__frame">{content}</span>;
+  // The frame carries the image's ratio, so it is never wider than the
+  // photo itself (Safari sized it off the width attribute in a
+  // height-locked layout, and the blur showed beside the image).
+  const w = Number(props.width);
+  const h = Number(props.height);
+  const frameStyle = w && h ? { aspectRatio: `${w} / ${h}` } : undefined;
+
+  return props.fill ? (
+    content
+  ) : (
+    <span className="fade-image__frame" style={frameStyle}>
+      {content}
+    </span>
+  );
 }
