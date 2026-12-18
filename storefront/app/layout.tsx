@@ -88,6 +88,11 @@ export async function generateMetadata(): Promise<Metadata> {
   }
   return {
     metadataBase,
+    // Canonical = this page's own path on the Site Settings address
+    // (https://70oc.com), so the vercel.app copy and ?category= / ?anchor=
+    // links don't compete with the live site in Google. "./" resolves per
+    // page. Left off until an address is set.
+    ...(metadataBase ? { alternates: { canonical: "./" } } : {}),
     title: {
       template: `%s | ${title}`,
       default: title,
