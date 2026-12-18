@@ -3,6 +3,7 @@
 import NextImage, { type ImageProps } from "next/image";
 import { useState } from "react";
 import { cx } from "../utils/cx";
+import { useGrowSizes } from "../utils/use-grow-sizes";
 
 /**
  * next/image with a soft loading state: Sanity's blurred LQIP sits
@@ -23,6 +24,13 @@ export function FadeImage({
   ...props
 }: ImageProps & { lqip?: string | null }) {
   const [loaded, setLoaded] = useState(false);
+  // Fetches a bigger file if the image ends up drawn larger than its
+  // `sizes` hint (window made bigger, or cover cropping), see
+  // utils/use-grow-sizes.ts.
+  const grow = useGrowSizes(
+    props.sizes,
+    (props.style as { objectFit?: string } | undefined)?.objectFit !== "contain",
+  );
 
   const content = (
     <>
@@ -33,10 +41,13 @@ export function FadeImage({
       )}
       <NextImage
         {...props}
+        ref={grow.ref}
+        sizes={grow.sizes}
         className={cx("fade-image", className)}
         data-loaded={loaded}
         onLoad={(e) => {
           setLoaded(true);
+          grow.measure();
           onLoad?.(e);
         }}
       />
