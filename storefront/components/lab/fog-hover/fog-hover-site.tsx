@@ -40,17 +40,24 @@ export default function FogHoverSite({
     presetRef.current = initial;
     setPreset(initial);
     loadedRef.current = true;
-    fogRef.current = createSaunaFog({
-      mode: "page",
-      zIndex: Z_INDEX,
-      config: initial.fog,
-      capture: () =>
-        capturePage({
-          scale: Math.min(1, Math.max(0.1, presetRef.current.fog.bgResolution)),
-          zAbove: Z_INDEX,
-          padY: 200,
-        }),
-    });
+    // No WebGL (blocked, old device, graphics acceleration off): skip the
+    // fog. Without this the error takes down the whole product page.
+    try {
+      fogRef.current = createSaunaFog({
+        mode: "page",
+        zIndex: Z_INDEX,
+        config: initial.fog,
+        capture: () =>
+          capturePage({
+            scale: Math.min(1, Math.max(0.1, presetRef.current.fog.bgResolution)),
+            zAbove: Z_INDEX,
+            padY: 200,
+          }),
+      });
+    } catch (err) {
+      console.warn("Sauna fog skipped:", err);
+      return;
+    }
     return () => {
       fogRef.current?.destroy();
       fogRef.current = null;

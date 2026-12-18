@@ -17,7 +17,12 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const FogHoverSite = dynamic(() => import("./fog-hover-site"), { ssr: false });
+// If the fog code fails to download, the page carries on without it.
+type FogHoverSiteProps = { onClose: () => void; showControls?: boolean };
+const FogHoverSite = dynamic<FogHoverSiteProps>(
+  () => import("./fog-hover-site").catch(() => ({ default: () => null })),
+  { ssr: false },
+);
 
 const OFF_KEY = "70oc-fog-hover-off";
 const OLD_ON_KEY = "70oc-fog-hover-on";
